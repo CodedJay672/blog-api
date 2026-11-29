@@ -1,0 +1,27 @@
+import {
+  check,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+export const posts = pgTable(
+  "posts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    content: text("content").notNull(),
+    imgUrl: text("img_url"),
+    authorId: uuid("author_id").notNull(),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdateFn(() => new Date()),
+  },
+  (table) => [index("posts_author_id_idx").on(table.authorId.desc())],
+);
+
+export type PostsSelect = typeof posts.$inferSelect;
+export type PostsInsert = typeof posts.$inferInsert;
+export type PostsUpdate = Partial<PostsInsert>;

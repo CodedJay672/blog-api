@@ -1,0 +1,30 @@
+import {
+  index,
+  pgTable,
+  text,
+  unique,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+
+import { users } from "./users.js";
+
+export const profiles = pgTable(
+  "profiles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    firstName: varchar("first_name", { length: 200 }).notNull(),
+    lastName: varchar("last_name", { length: 200 }).notNull(),
+    username: varchar("username", { length: 100 }),
+    imgUrl: text("img_url"),
+    userId: uuid("user_id").references(() => users.id),
+  },
+  (table) => [
+    unique("unique_profile_by_username").on(table.username),
+    index("profiles_user_id_idx").on(table.userId),
+  ],
+);
+
+export type ProfilesSelect = typeof profiles.$inferSelect;
+export type ProfilesInsert = typeof profiles.$inferInsert;
+export type ProfilesUpdate = Partial<ProfilesInsert>;

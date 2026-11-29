@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "7faf7142-14f6-430d-a3d0-654ef38a6905",
+  "prevIds": [
+    "a1b26e4a-6566-4e0e-b8cb-9b8c76a0353b"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "otp",
+        "expires_at"
+      ],
+      "writes": [
+        "s|colprop|public.otp.expires_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.otp",
+        "n|sch|public",
+        "n|col|public.otp.expires_at"
+      ],
+      "sqlHash": "b1b0bec603cd70a6"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"otp\",\"expires_at\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}
