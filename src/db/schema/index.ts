@@ -9,3 +9,4 @@ export * from "./profiles.js";
 export * from "./refresh-token.js";
 export * from "./users.js";
 export * from "./comments-likes.js";
+export * from "./sessions.js";

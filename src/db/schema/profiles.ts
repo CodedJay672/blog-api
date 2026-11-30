@@ -2,6 +2,7 @@ import {
   index,
   pgTable,
   text,
+  timestamp,
   unique,
   uuid,
   varchar,
@@ -18,6 +19,10 @@ export const profiles = pgTable(
     username: varchar("username", { length: 100 }),
     imgUrl: text("img_url"),
     userId: uuid("user_id").references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdateFn(() => new Date()),
   },
   (table) => [
     unique("unique_profile_by_username").on(table.username),

@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-import ms from "ms";
+import ms, { type StringValue } from "ms";
 
 dotenv.config();
 
@@ -14,8 +14,8 @@ type TCofig = {
     saltRounds: number;
     refreshTokenSecret: string;
     accessTokenSecret: string;
-    refreshTokenTtl: number;
-    accessTokenTtl: number;
+    refreshTokenTtl: StringValue;
+    accessTokenTtl: StringValue;
     accessTokenName: string;
     refreshTokenName: string;
   };
@@ -34,8 +34,8 @@ export const config: TCofig = {
     saltRounds: parseInt(process.env.SALT_ROUNDS!),
     refreshTokenSecret: process.env.REFRESH_TOKEN_SECRET!,
     accessTokenSecret: process.env.ACCESS_TOKEN_SECRET!,
-    refreshTokenTtl: ms(process.env.REFRESH_TOKEN_TTL as ms.StringValue),
-    accessTokenTtl: ms(process.env.ACCESS_TOKEN_TTL as ms.StringValue),
+    refreshTokenTtl: process.env.REFRESH_TOKEN_TTL as StringValue,
+    accessTokenTtl: process.env.ACCESS_TOKEN_TTL as StringValue,
     accessTokenName: process.env.ACCESS_TOKEN_NAME!,
     refreshTokenName: process.env.REFRESH_TOKEN_NAME!,
   },

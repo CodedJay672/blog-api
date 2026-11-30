@@ -1,4 +1,4 @@
-import { createHash, randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import type { UserInsert } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app.error.js";
@@ -12,20 +12,7 @@ import {
 } from "../../utils/jwt.js";
 import type { SessionPayload } from "../../@types/express/index.js";
 import { refreshTokenRepository } from "./refresh-token/refresh.repositories.js";
-import { config } from "../../config/index.js";
-
-function getTokenTTL(): Date {
-  const exp = config.security.refreshTokenTtl;
-
-  if (typeof exp !== "number" || exp <= 0)
-    throw new AppError(500, "Internal Server Error", "ServerError");
-
-  return new Date(Date.now() + exp);
-}
-
-function hashToken(refreshToken: string): string {
-  return createHash("sha256").update(refreshToken).digest("hex");
-}
+import { getTokenTTL, hashToken } from "@/utils/hash-refresh-token.js";
 
 export const registerService = async (input: UserInsert) => {
   // hash the password
@@ -43,7 +30,6 @@ export const registerService = async (input: UserInsert) => {
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
   // TODO: send OTP to the users email
-  console.log(otp);
 
   // save the otphash to the db
   const persistedOTP = await otpRepository.createOTP({
@@ -77,18 +63,21 @@ export const loginService = async (input: UserInsert) => {
   const userPayload: SessionPayload = {
     id: user.id,
     email: user.email,
+    isVerified: user.isVerified,
   };
 
   // create refresh and access tokens for successful user/password validation
   const refreshToken = signRefreshToken(userPayload);
   const hashedRefreshToken = hashToken(refreshToken);
   const accessToken = signAccessToken(userPayload);
+  const sessionId = randomUUID();
 
   // persist the refresh token
   const result = await refreshTokenRepository.createRefreshToken({
     userId: user.id,
     isRevoked: false,
     tokenHash: hashedRefreshToken,
+    sessionId,
     expiresAt: getTokenTTL(),
   });
   if (!result) throw new AppError(500, "Internal Server Error", "ServerError");
@@ -125,12 +114,13 @@ export const logOutService = async (refreshToken: string) => {
     id: string;
     email: string;
   };
-  if (tokenPayload.id !== persistedRefreshToken.userId)
+  if (tokenPayload.id !== persistedRefreshToken.users?.id)
     throw new AppError(403, "Session expired", "Forbidden");
 
   // delete refresh token
-  const isLoggedOut = await refreshTokenRepository.deleteRefreshTokenByUserId(
+  const isLoggedOut = await refreshTokenRepository.revokeRefreshTokenByHash(
     tokenPayload.id,
+    persistedRefreshToken.tokenHash,
   );
 
   return {

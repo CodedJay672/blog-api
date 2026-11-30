@@ -17,6 +17,7 @@ export default defineConfig({
     "./src/db/schema/profiles.ts",
     "./src/db/schema/refresh-token.ts",
     "./src/db/schema/users.ts",
+    "./src/db/schema/sessions.ts",
   ],
   dialect: "postgresql",
   dbCredentials: {

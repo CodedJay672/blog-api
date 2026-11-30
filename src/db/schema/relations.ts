@@ -22,9 +22,20 @@ export const relations = defineRelations(schema, (r) => ({
     posts: r.many.posts(),
   },
   refreshTokens: {
+    replacedBy: r.one.refreshTokens({
+      from: r.refreshTokens.id,
+      to: r.refreshTokens.replacedByTokenId,
+    }),
     users: r.one.users({
       from: r.refreshTokens.userId,
       to: r.users.id,
+    }),
+    parentSession: r.one.sessions(),
+  },
+  sessions: {
+    tokens: r.many.refreshTokens({
+      from: r.sessions.id,
+      to: r.refreshTokens.sessionId,
     }),
   },
   posts: {

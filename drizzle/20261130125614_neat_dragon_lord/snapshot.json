@@ -1,0 +1,159 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1bcd2dbc-d2ad-406f-a8da-2b0ca18f65ff",
+  "prevIds": [
+    "f76de063-cfee-48ad-8661-468fe36c518a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "refreshTokens",
+        "session_id"
+      ],
+      "writes": [
+        "s|col|public.refreshTokens.session_id",
+        "n|col|public.refreshTokens.session_id",
+        "e|col|public.refreshTokens.session_id"
+      ],
+      "reads": [
+        "n|tbl|public.refreshTokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "refreshTokens",
+        "revoked_at"
+      ],
+      "writes": [
+        "s|col|public.refreshTokens.revoked_at",
+        "n|col|public.refreshTokens.revoked_at",
+        "e|col|public.refreshTokens.revoked_at"
+      ],
+      "reads": [
+        "n|tbl|public.refreshTokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "refreshTokens",
+        "replaced_by_token_id"
+      ],
+      "writes": [
+        "s|col|public.refreshTokens.replaced_by_token_id",
+        "n|col|public.refreshTokens.replaced_by_token_id",
+        "e|col|public.refreshTokens.replaced_by_token_id"
+      ],
+      "reads": [
+        "n|tbl|public.refreshTokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "refreshTokens",
+        "refresh_token_id_session_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.refresh_token_id_session_id_idx",
+        "n|idx|public.refresh_token_id_session_id_idx",
+        "e|idx|public.refresh_token_id_session_id_idx",
+        "n|rel|public.refresh_token_id_session_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.refreshTokens",
+        "n|sch|public",
+        "n|col|public.refreshTokens.session_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refreshTokens",
+        "name": "session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refreshTokens",
+        "name": "revoked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refreshTokens",
+        "name": "replaced_by_token_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refreshTokens",
+        "name": "refresh_token_id_session_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "session_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

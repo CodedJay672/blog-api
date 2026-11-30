@@ -49,8 +49,8 @@ export const loginController = async (req: Request, res: Response) => {
   // return success
   res.status(200).json({
     id: result.id,
-    refreshToken: result.refreshToken,
-    accessToken: result.accessToken,
+    email: result.email,
+    isVerified: result.isVerified,
   });
 };
 

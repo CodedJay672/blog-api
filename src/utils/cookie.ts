@@ -1,4 +1,5 @@
 import type { Response } from "express";
+import ms from "ms";
 
 import { config } from "@/config/index.js";
 
@@ -12,14 +13,14 @@ const sharedCookieConfig = {
 function setAccessToken(response: Response, token: string) {
   return response.cookie(config.security.accessTokenName, token, {
     ...sharedCookieConfig,
-    maxAge: config.security.accessTokenTtl,
+    maxAge: ms(config.security.accessTokenTtl),
   });
 }
 
 function setRefreshToken(response: Response, token: string) {
   return response.cookie(config.security.refreshTokenName, token, {
     ...sharedCookieConfig,
-    maxAge: config.security.refreshTokenTtl,
+    maxAge: ms(config.security.refreshTokenTtl),
   });
 }
 
