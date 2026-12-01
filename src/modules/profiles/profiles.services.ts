@@ -1,0 +1,29 @@
+import { ProfilesInsert } from "@/db/schema/profiles.js";
+import { authRepository } from "../auth/auth.repositories.js";
+import { AppError } from "@/utils/app.error.js";
+import { profilesRepository } from "./profiles.repositories.js";
+
+export const createProfileService = async (
+  userId: string,
+  input: ProfilesInsert,
+) => {
+  // verify user existence
+  const user = await authRepository.findUserById(userId);
+  if (!user) {
+    throw new AppError(404, "User not found.", "AuthorizationError");
+  }
+
+  // create the profile with the userId
+  const profile = await profilesRepository.createProfile({ ...input, userId });
+  if (!profile) {
+    throw new AppError(500, "Profile creation failed", "ServerError");
+  }
+
+  return {
+    id: profile.id,
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+    username: profile.userName,
+    user,
+  };
+};

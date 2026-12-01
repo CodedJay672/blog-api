@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 
 import type { PostsInsert } from "@/db/schema/posts.js";
 
-export const postsController = async (req: Request, res: Response) => {
+export const createPostsController = async (req: Request, res: Response) => {
   const { createPostsServices } = await import("./posts.services.js");
 
   // check validation error status
@@ -16,6 +16,7 @@ export const postsController = async (req: Request, res: Response) => {
   const data = matchedData<{ content: string }>(req, {
     locations: ["body"],
   });
+  const userId = req.user.id;
 
   // handle image upload to get image url
   const imgFiles = req.files;
@@ -23,12 +24,9 @@ export const postsController = async (req: Request, res: Response) => {
     // handle file upload here
   }
 
-  // post content shape
-  const postContent: PostsInsert = {
-    authorId: req.user.id,
-    content: data.content,
-  };
-
-  const result = await createPostsServices(postContent);
+  const result = await createPostsServices(userId, {
+    ...data,
+    authorId: "",
+  });
   res.status(201).json(result);
 };

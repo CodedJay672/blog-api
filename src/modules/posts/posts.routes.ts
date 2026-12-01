@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { body, header } from "express-validator";
 
-import { postsController } from "./posts.conttollers.js";
+import { createPostsController } from "./posts.conttollers.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
 
 const router = Router();
@@ -19,7 +19,7 @@ router.post(
     .withMessage("Content must not be empty.")
     .escape(),
   authMiddleware,
-  postsController,
+  createPostsController,
 );
 
 export default router;
