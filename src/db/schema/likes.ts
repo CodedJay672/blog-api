@@ -12,10 +12,10 @@ export const likes = pgTable(
   "likes",
   {
     postId: uuid("post_id")
-      .references(() => posts.id)
+      .references(() => posts.id, { onDelete: "cascade" })
       .notNull(),
     userId: uuid("user_id")
-      .references(() => profiles.id)
+      .references(() => profiles.id, { onDelete: "cascade" })
       .notNull(),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").$onUpdate(() => new Date()),

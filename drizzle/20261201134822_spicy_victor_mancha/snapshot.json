@@ -1,0 +1,168 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c1fb0711-7b6b-4a72-96ed-8bcd27569830",
+  "prevIds": [
+    "7a20160b-8115-4458-850b-cc1bb8a1a785"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "comments"
+      ],
+      "writes": [
+        "s|fk|public.comments.comments_author_profiles_id_fkey",
+        "n|fk|public.comments.comments_author_profiles_id_fkey",
+        "e|fk|public.comments.comments_author_profiles_id_fkey",
+        "n|con|public.comments.comments_author_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.comments.author",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ],
+      "sqlHash": "ae24e8d134c2730b"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "comments"
+      ],
+      "writes": [
+        "s|fk|public.comments.comments_parent_id_posts_id_fkey",
+        "n|fk|public.comments.comments_parent_id_posts_id_fkey",
+        "e|fk|public.comments.comments_parent_id_posts_id_fkey",
+        "n|con|public.comments.comments_parent_id_posts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.comments.parent_id",
+        "n|col|public.posts.id",
+        "e|uniqueness|public.posts.id"
+      ],
+      "sqlHash": "2508ea2088470e8d"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "likes"
+      ],
+      "writes": [
+        "s|fk|public.likes.likes_post_id_posts_id_fkey",
+        "n|fk|public.likes.likes_post_id_posts_id_fkey",
+        "e|fk|public.likes.likes_post_id_posts_id_fkey",
+        "n|con|public.likes.likes_post_id_posts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.likes",
+        "n|sch|public",
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.likes.post_id",
+        "n|col|public.posts.id",
+        "e|uniqueness|public.posts.id"
+      ],
+      "sqlHash": "bc6ff9fe54f90945"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "likes"
+      ],
+      "writes": [
+        "s|fk|public.likes.likes_user_id_profiles_id_fkey",
+        "n|fk|public.likes.likes_user_id_profiles_id_fkey",
+        "e|fk|public.likes.likes_user_id_profiles_id_fkey",
+        "n|con|public.likes.likes_user_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.likes",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.likes.user_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ],
+      "sqlHash": "16ed07352c9f7f57"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|fk|public.profiles.profiles_user_id_users_id_fkey",
+        "n|fk|public.profiles.profiles_user_id_users_id_fkey",
+        "e|fk|public.profiles.profiles_user_id_users_id_fkey",
+        "n|con|public.profiles.profiles_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.profiles.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ],
+      "sqlHash": "609aa23a92bf2049"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"comments\",\"comments_author_profiles_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"comments\",\"comments_parent_id_posts_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"likes\",\"likes_post_id_posts_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"likes\",\"likes_user_id_profiles_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"profiles\",\"profiles_user_id_users_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { ProfilesInsert } from "@/db/schema/profiles.js";
+import type { ProfilesInsert, ProfilesUpdate } from "@/db/schema/profiles.js";
 import { authRepository } from "../auth/auth.repositories.js";
 import { AppError } from "@/utils/app.error.js";
 import { profilesRepository } from "./profiles.repositories.js";
@@ -26,4 +26,26 @@ export const createProfileService = async (
     username: profile.userName,
     user,
   };
+};
+
+export const updateProfileService = async (
+  userId: string,
+  profileId: string,
+  data: ProfilesUpdate,
+) => {
+  // get the existing profile details
+  const profile = await profilesRepository.selectProfileWithUserInfo({
+    userId,
+    profileId,
+  });
+  if (!profile) {
+    throw new AppError(404, "Profile not found", "NotFound");
+  }
+
+  // update the profile information with data
+  const updatedProfile = await profilesRepository.updateProfile(
+    profile.id,
+    data,
+  );
+  return updatedProfile;
 };

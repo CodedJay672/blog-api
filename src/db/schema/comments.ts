@@ -9,10 +9,12 @@ export const comments = pgTable(
     id: uuid("id").defaultRandom().primaryKey(),
     content: text("content").notNull(),
     author: uuid("author")
-      .references(() => profiles.id)
+      .references(() => profiles.id, { onDelete: "cascade" })
       .notNull(),
     imgUrl: text("img_url"),
-    parentId: uuid("parent_id").references(() => posts.id),
+    parentId: uuid("parent_id").references(() => posts.id, {
+      onDelete: "cascade",
+    }),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

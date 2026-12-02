@@ -19,7 +19,11 @@ export const profilesRepository = {
     return profile;
   },
 
-  async selectProfileWithUserInfo(userId: string, profileId?: string) {
+  async selectProfileWithUserInfo(input: {
+    userId: string;
+    profileId?: string;
+    username?: string;
+  }) {
     const profileWithUser = await db.query.profiles.findFirst({
       columns: {
         id: true,
@@ -28,8 +32,9 @@ export const profilesRepository = {
         username: true,
       },
       where: {
-        ...(profileId && { id: profileId }),
-        userId: userId,
+        ...(input.profileId && { id: input.profileId }),
+        ...(input.username && { username: input.username }),
+        userId: input.userId,
       },
       with: {
         user: {
@@ -45,15 +50,11 @@ export const profilesRepository = {
     return profileWithUser;
   },
 
-  async updateProfile(
-    userId: string,
-    profileId: string,
-    input: ProfilesUpdate,
-  ) {
+  async updateProfile(profileId: string, input: ProfilesUpdate) {
     const [profile] = await db
       .update(profiles)
       .set(input)
-      .where(and(eq(profiles.id, profileId), eq(profiles.userId, userId)))
+      .where(and(eq(profiles.id, profileId)))
       .returning({
         id: profiles.id,
         firstName: profiles.firstName,
