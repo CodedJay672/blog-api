@@ -1,4 +1,5 @@
 import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { profiles } from "./profiles.js";
 
 export const posts = pgTable(
   "posts",
@@ -6,7 +7,9 @@ export const posts = pgTable(
     id: uuid("id").defaultRandom().primaryKey(),
     content: text("content").notNull(),
     imgUrl: text("img_url"),
-    authorId: uuid("author_id").notNull(),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

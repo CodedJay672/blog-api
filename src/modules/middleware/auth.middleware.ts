@@ -40,6 +40,6 @@ export const authMiddleware = async (
   }
 
   // append the payload to the request
-  req.user = userPayload;
+  req.user = userExists;
   next();
 };
