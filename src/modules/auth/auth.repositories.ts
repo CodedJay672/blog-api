@@ -40,4 +40,13 @@ export const authRepository = {
 
     return user;
   },
+
+  async deleteUserAccount(id: string) {
+    const [deletedUser] = await db
+      .delete(users)
+      .where(eq(users.id, id))
+      .returning();
+
+    return deletedUser;
+  },
 };

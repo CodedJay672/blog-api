@@ -6,6 +6,7 @@ import {
   ProfilesInsert,
   ProfilesUpdate,
 } from "@/db/schema/profiles.js";
+import { users } from "@/db/schema/users.js";
 
 export const profilesRepository = {
   async createProfile(input: ProfilesInsert) {
@@ -19,11 +20,7 @@ export const profilesRepository = {
     return profile;
   },
 
-  async selectProfileWithUserInfo(input: {
-    userId: string;
-    profileId?: string;
-    username?: string;
-  }) {
+  async selectProfileWithUserInfo(input: string) {
     const profileWithUser = await db.query.profiles.findFirst({
       columns: {
         id: true,
@@ -32,9 +29,7 @@ export const profilesRepository = {
         username: true,
       },
       where: {
-        ...(input.profileId && { id: input.profileId }),
-        ...(input.username && { username: input.username }),
-        userId: input.userId,
+        id: input,
       },
       with: {
         user: {
@@ -65,16 +60,23 @@ export const profilesRepository = {
     return profile;
   },
 
-  async deleteProfile(userId: string, profileId: string) {
-    const [profile] = await db
-      .delete(profiles)
-      .where(and(eq(profiles.userId, userId), eq(profiles.id, profileId)))
-      .returning({
-        id: profiles.id,
-        firstName: profiles.firstName,
-        lastName: profiles.lastName,
-        username: profiles.username,
-      });
+  async deleteProfile(profileId: string) {
+    const profile = await db.transaction(async (tx) => {
+      const [deletedProfile] = await tx
+        .delete(profiles)
+        .where(eq(profiles.id, profileId))
+        .returning({
+          id: profiles.id,
+          userId: profiles.userId,
+        });
+
+      if (!deletedProfile || !deletedProfile.userId) return null;
+
+      const [deletedUser] = await tx
+        .delete(users)
+        .where(eq(users.id, deletedProfile.userId))
+        .returning({ id: users.id, email: users.email });
+    });
 
     return profile;
   },

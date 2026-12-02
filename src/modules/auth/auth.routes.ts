@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { query, body, cookie } from "express-validator";
+import { query, body, cookie, header } from "express-validator";
 
 import {
   loginController,
@@ -10,6 +10,7 @@ import { verifyOTPController } from "./otp/otp.controllers.js";
 import { authRepository } from "./auth.repositories.js";
 import { AppError } from "@/utils/app.error.js";
 import { config } from "@/config/index.js";
+import { authMiddleware } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
@@ -87,6 +88,8 @@ router.post(
   cookie(config.security.accessTokenName)
     .notEmpty()
     .withMessage("Access token is required."),
+  // header("Authorization").notEmpty().withMessage("Missing bearer token"),
+  // authMiddleware,
   logOutController,
 );
 

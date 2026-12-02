@@ -1,10 +1,12 @@
 import { Router } from "express";
-import { body, header, param } from "express-validator";
+import { body, header, param, query } from "express-validator";
 
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import {
   createProfileController,
   updateProfileController,
+  getUserProfileController,
+  deleteUserProfileController,
 } from "./profiles.controllers.js";
 
 const router = Router();
@@ -26,7 +28,7 @@ router.post(
 );
 
 router.put(
-  "/:profileId/update",
+  "/:id/update",
   body("firstName")
     .trim()
     .notEmpty()
@@ -38,10 +40,37 @@ router.put(
     .withMessage("Lastname is required.")
     .escape(),
   body("username").trim().notEmpty().withMessage("Username is required."),
-  param("profileId").notEmpty().withMessage("Profile id is missing."),
+  param("id")
+    .trim()
+    .notEmpty()
+    .withMessage("Username or Profile id is missing."),
   header("Authorization").notEmpty().withMessage("Access token is missing."),
   authMiddleware,
   updateProfileController,
+);
+
+router.get(
+  "/:id",
+  param("id")
+    .trim()
+    .notEmpty()
+    .withMessage("Username or Profile Id is missing."),
+  getUserProfileController,
+);
+
+router.delete(
+  "/:id",
+  param("id")
+    .trim()
+    .notEmpty()
+    .withMessage("Profile ID is missing.")
+    .isUUID()
+    .withMessage("Invalid profile ID signature"),
+  header("Authorization")
+    .notEmpty()
+    .withMessage("Unauthorized. Token is missing"),
+  authMiddleware,
+  deleteUserProfileController,
 );
 
 export default router;
