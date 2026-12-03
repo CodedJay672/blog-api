@@ -77,5 +77,5 @@ export const deleteUserProfileController = async (
   const { id } = req.user;
 
   await deleteUserProfile(id, data.id);
-  res.status(204);
+  res.status(204).end();
 };

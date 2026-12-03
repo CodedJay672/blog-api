@@ -19,9 +19,7 @@ export const refreshTokens = pgTable(
     tokenHash: text("token_hash").notNull(),
     sessionId: uuid("session_id").notNull(),
     isRevoked: boolean("is_revoked").default(false),
-    revokedAt: timestamp("revoked_at", { withTimezone: true }).$onUpdateFn(
-      () => new Date(),
-    ),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
     replacedByTokenId: uuid("replaced_by_token_id"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })

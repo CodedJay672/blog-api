@@ -4,6 +4,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -26,7 +27,7 @@ export const profiles = pgTable(
   },
   (table) => [
     unique("unique_profile_by_username").on(table.username),
-    index("profiles_user_id_idx").on(table.userId),
+    uniqueIndex("profiles_user_id_idx").on(table.userId),
   ],
 );
 

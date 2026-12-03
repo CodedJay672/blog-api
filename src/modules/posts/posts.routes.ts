@@ -19,11 +19,8 @@ router.post(
     .withMessage("Missing access token")
     .notEmpty()
     .withMessage("Invalid access token."),
-  body("content")
-    .trim()
-    .notEmpty()
-    .withMessage("Content must not be empty.")
-    .escape(),
+  body("content").trim().notEmpty().withMessage("Content must not be empty."),
+  body("imgUrl").trim().isString().withMessage("Invalid image url").optional(),
   authMiddleware,
   createPostsController,
 );
@@ -47,7 +44,7 @@ router.get(
 router.put(
   "/:id/update",
   body("content").trim().notEmpty().withMessage("Content cannot be blank."),
-  body("imgUrl").trim().isString().withMessage("Invalid image url"),
+  body("imgUrl").trim().isString().withMessage("Invalid image url").optional(),
   param("id")
     .trim()
     .notEmpty()

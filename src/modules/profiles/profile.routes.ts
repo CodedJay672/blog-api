@@ -29,16 +29,8 @@ router.post(
 
 router.put(
   "/:id/update",
-  body("firstName")
-    .trim()
-    .notEmpty()
-    .withMessage("First Name is required.")
-    .escape(),
-  body("lastName")
-    .trim()
-    .notEmpty()
-    .withMessage("Lastname is required.")
-    .escape(),
+  body("firstName").trim().notEmpty().withMessage("First Name is required."),
+  body("lastName").trim().notEmpty().withMessage("Lastname is required."),
   body("username").trim().notEmpty().withMessage("Username is required."),
   param("id")
     .trim()

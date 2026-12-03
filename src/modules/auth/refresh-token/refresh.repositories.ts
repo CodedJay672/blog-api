@@ -7,6 +7,7 @@ import {
   type RefreshTokensInsert,
 } from "../../../db/schema/refresh-token.js";
 import { sessions } from "@/db/schema/sessions.js";
+import { AppError } from "@/utils/app.error.js";
 
 export const refreshTokenRepository = {
   async createRefreshToken(input: RefreshTokensInsert) {
@@ -72,7 +73,9 @@ export const refreshTokenRepository = {
         .insert(refreshTokens)
         .values(newTokenRecord)
         .returning({ id: refreshTokens.id });
-      if (!newToken) return null;
+      if (!newToken) {
+        throw new AppError(500, "Failed to update token", "ServerError");
+      }
 
       // revoke the old
       const [revokedToken] = await tx
@@ -80,11 +83,13 @@ export const refreshTokenRepository = {
         .set({
           isRevoked: true,
           replacedByTokenId: newToken.id,
+          revokedAt: new Date(),
         })
         .where(
           and(
             eq(refreshTokens.tokenHash, oldTokenHash),
             eq(refreshTokens.sessionId, sessionId),
+            eq(refreshTokens.isRevoked, false),
           ),
         )
         .returning();

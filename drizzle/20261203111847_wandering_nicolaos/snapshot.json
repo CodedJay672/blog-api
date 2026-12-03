@@ -1,0 +1,73 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b617ae23-23a1-4ee9-9356-1466491f1871",
+  "prevIds": [
+    "cfb84fe6-53b2-43fc-91ae-0c4c1a29e604"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "profiles",
+        "profiles_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.profiles_user_id_idx",
+        "n|idx|public.profiles_user_id_idx",
+        "e|idx|public.profiles_user_id_idx",
+        "n|rel|public.profiles_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.user_id"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "32a48ae0769d756e"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bookmarks"
+      ],
+      "writes": [
+        "s|fk|public.bookmarks.bookmarks_user_id_profiles_id_fkey",
+        "n|fk|public.bookmarks.bookmarks_user_id_profiles_id_fkey",
+        "e|fk|public.bookmarks.bookmarks_user_id_profiles_id_fkey",
+        "n|con|public.bookmarks.bookmarks_user_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bookmarks",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.bookmarks.user_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ],
+      "sqlHash": "be0694309602b6f2"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"profiles_user_id_idx\"]",
+      "set": {
+        "isUnique": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"bookmarks\",\"bookmarks_user_id_profiles_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    }
+  ]
+}

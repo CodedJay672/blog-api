@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 
 import { config } from "../../config/index.js";
 import { AppError } from "../../utils/app.error.js";
+import { DatabaseError } from "pg";
 
 type ErrorType = {
   status: string;
@@ -24,7 +25,17 @@ export const errorHander = (
       status: err.code,
       message: `${err.name}: ${err.message}`,
       ...(err.field && { details: err.field }),
-      ...(config.isProduction && { stack: err.stack }),
+      ...(!config.isProduction && { stack: err.stack }),
+    });
+  }
+
+  // handle database errors
+  if (err instanceof DatabaseError) {
+    return res.status(500).json({
+      status: err.code,
+      message: `${err.name}: ${err.message}`,
+      details: err.detail,
+      ...(!config.isProduction && { stack: err.stack }),
     });
   }
 
@@ -34,7 +45,7 @@ export const errorHander = (
       status: "AuthorizationError",
       message: err.message,
       details: err.inner,
-      ...(config.isProduction && { stack: err.stack }),
+      ...(!config.isProduction && { stack: err.stack }),
     });
   }
 
@@ -43,7 +54,7 @@ export const errorHander = (
       status: err.name,
       message: err.message,
       details: err.inner,
-      ...(config.isProduction && { stack: err.stack }),
+      ...(!config.isProduction && { stack: err.stack }),
     });
   }
 
@@ -54,7 +65,7 @@ export const errorHander = (
       status,
       message,
       ...(details && { details }),
-      ...(config.isProduction && { stack: err.stack }),
+      ...(!config.isProduction && { stack: err.stack }),
     });
   }
 

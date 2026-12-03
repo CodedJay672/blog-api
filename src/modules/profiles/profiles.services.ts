@@ -13,6 +13,12 @@ export const createProfileService = async (
     throw new AppError(404, "User not found.", "AuthorizationError");
   }
 
+  // check if user already has a profile
+  const userProfile = await profilesRepository.getProfileByUserId(user.id);
+  if (userProfile) {
+    throw new AppError(409, "User already has a profile", "Conflict");
+  }
+
   // create the profile with the userId
   const profile = await profilesRepository.createProfile({ ...input, userId });
   if (!profile) {

@@ -16,8 +16,8 @@ export const bookemarks = pgTable(
       .references(() => posts.id)
       .notNull(),
     userId: uuid("user_id")
-      .references(() => profiles.id)
-      .notNull(),
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
