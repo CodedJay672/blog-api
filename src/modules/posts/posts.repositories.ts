@@ -85,6 +85,12 @@ export const postsRepository = {
             },
           },
         },
+        likes: {
+          columns: {
+            userId: true,
+            postId: true,
+          },
+        },
       },
     });
 

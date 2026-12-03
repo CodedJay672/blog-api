@@ -15,6 +15,7 @@ import otpRouter from "./modules/auth/otp/otp.routes.js";
 import postsRouter from "./modules/posts/posts.routes.js";
 import refreshTokenRouter from "./modules/auth/refresh-token/refresh.routers.js";
 import profileRouter from "./modules/profiles/profile.routes.js";
+import likesRouter from "./modules/likes/likes.route.js";
 
 import { errorHander } from "./modules/middleware/error.middleware.js";
 import { closeDb } from "./db/client.js";
@@ -51,6 +52,7 @@ app.use("/otp", otpRouter);
 app.use("/posts", uploads.array("post_images", 3), postsRouter);
 app.use("/refresh-token", refreshTokenRouter);
 app.use("/profile", uploads.single("profile_img"), profileRouter);
+app.use("/likes", likesRouter);
 
 app.use("/health", healthRouter);
 
