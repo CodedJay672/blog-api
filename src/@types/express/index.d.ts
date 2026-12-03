@@ -1,14 +1,13 @@
-import { OTPInsert } from "@/db/schema/otp.ts";
-import { UserInsert } from "@/db/schema/users.ts";
+import type { OTPSelect } from "@/db/schema/otp.ts";
+import type { UserSelect } from "@/db/schema/users.ts";
 
 declare global {
   namespace Express {
     interface Request {
-      userId?: string;
-      userEmail?: string;
-      purpose?: OTPInsert["purpose"];
+      user: SessionPayload;
+      purpose?: OTPSelect["purpose"];
     }
   }
 }
 
-export type SessionPayload = Pick<UserInsert, "id" | "email">;
+export type SessionPayload = Pick<UserSelect, "id" | "email" | "isVerified">;

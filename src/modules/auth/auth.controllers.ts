@@ -49,8 +49,8 @@ export const loginController = async (req: Request, res: Response) => {
   // return success
   res.status(200).json({
     id: result.id,
-    refreshToken: result.refreshToken,
-    accessToken: result.accessToken,
+    email: result.email,
+    isVerified: result.isVerified,
   });
 };
 
@@ -65,8 +65,12 @@ export const logOutController = async (req: Request, res: Response) => {
   }
 
   // get auth cookies data
-  const data = matchedData<{ refreshToken: string; accessToken: string }>(req, {
-    locations: ["cookies"],
+  const data = matchedData<{
+    refreshToken: string;
+    accessToken: string;
+    authorization: string;
+  }>(req, {
+    locations: ["cookies", "headers"],
   });
 
   // call the logOut service

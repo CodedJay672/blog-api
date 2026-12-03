@@ -1,9 +1,9 @@
-import { drizzle } from "drizzle-orm/node-postgres";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool, type PoolConfig } from "pg";
 
 import { relations } from "./schema/relations.js";
 
-let db: ReturnType<typeof drizzle> | null = null;
+let db: NodePgDatabase<typeof relations> | null = null;
 let pool: Pool | null = null;
 
 const resolveSSL = (databaseUrl: string): PoolConfig["ssl"] => {

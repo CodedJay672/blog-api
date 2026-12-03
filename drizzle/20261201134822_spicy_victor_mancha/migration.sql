@@ -1,0 +1,5 @@
+ALTER TABLE "comments" DROP CONSTRAINT "comments_author_profiles_id_fkey", ADD CONSTRAINT "comments_author_profiles_id_fkey" FOREIGN KEY ("author") REFERENCES "profiles"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "comments" DROP CONSTRAINT "comments_parent_id_posts_id_fkey", ADD CONSTRAINT "comments_parent_id_posts_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "posts"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "likes" DROP CONSTRAINT "likes_post_id_posts_id_fkey", ADD CONSTRAINT "likes_post_id_posts_id_fkey" FOREIGN KEY ("post_id") REFERENCES "posts"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "likes" DROP CONSTRAINT "likes_user_id_profiles_id_fkey", ADD CONSTRAINT "likes_user_id_profiles_id_fkey" FOREIGN KEY ("user_id") REFERENCES "profiles"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "profiles" DROP CONSTRAINT "profiles_user_id_users_id_fkey", ADD CONSTRAINT "profiles_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;
