@@ -39,10 +39,26 @@ export const profilesRepository = {
             isVerified: true,
           },
         },
+        posts: true,
       },
     });
 
     return profileWithUser;
+  },
+
+  async getProfileByUserId(userId: string) {
+    const [profile] = await db
+      .select({
+        id: profiles.id,
+        firstName: profiles.firstName,
+        lastName: profiles.lastName,
+        imgUrl: profiles.imgUrl,
+        username: profiles.username,
+      })
+      .from(profiles)
+      .where(eq(profiles.userId, userId));
+
+    return profile;
   },
 
   async updateProfile(profileId: string, input: ProfilesUpdate) {

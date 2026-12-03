@@ -14,10 +14,11 @@ export const postsRepository = {
     return post;
   },
 
-  async getPostByIdWithUserInfo(postId: string) {
+  async getPostByIdWithUserInfo(postId: string, authorId: string) {
     const postWithUserId = await db.query.posts.findFirst({
       where: {
         id: postId,
+        authorId: authorId,
       },
       with: {
         author: {
@@ -40,14 +41,54 @@ export const postsRepository = {
     return postWithUserId;
   },
 
-  async updatedPost(postId: string, creatorId: string, values: PostsUpdate) {
+  async updatePostByProfileId(
+    postId: string,
+    creatorId: string,
+    values: PostsUpdate,
+  ) {
     const [post] = await db
       .update(posts)
       .set(values)
       .where(and(eq(posts.id, postId), eq(posts.authorId, creatorId)))
-      .returning({ id: posts.id, content: posts.content });
+      .returning({
+        id: posts.id,
+        content: posts.content,
+        authorId: posts.authorId,
+      });
 
     return post;
+  },
+
+  async getAllPosts() {
+    const allPosts = await db.query.posts.findMany({
+      with: {
+        author: {
+          columns: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            imgUrl: true,
+            username: true,
+          },
+        },
+        comments: {
+          with: {
+            likes: true,
+            creator: {
+              columns: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                imgUrl: true,
+                username: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return allPosts;
   },
 
   async deletePost(postId: string, creatorId: string) {
