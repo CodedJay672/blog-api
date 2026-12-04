@@ -23,7 +23,12 @@ router.get(
 router.post(
   "/:id/create-comment",
   body("content").trim().notEmpty().withMessage("Comment cannot be blank."),
-  param("id").trim().notEmpty().withMessage("Post Id is missing."),
+  param("id")
+    .trim()
+    .notEmpty()
+    .withMessage("Post Id is missing.")
+    .isUUID()
+    .withMessage("Invalid comment Id"),
   header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   authMiddleware,
   createCommentController,

@@ -2,6 +2,7 @@ import { AppError } from "@/utils/app.error.js";
 import { profilesRepository } from "../profiles/profiles.repositories.js";
 import { commentsRepository } from "./comments.repository.js";
 import { CommentsInsert, CommentsUpdate } from "@/db/schema/comments.js";
+import { postsRepository } from "../posts/posts.repositories.js";
 
 export const createCommentService = async (
   postId: string,
@@ -12,6 +13,12 @@ export const createCommentService = async (
   const profile = await profilesRepository.getProfileByUserId(userId);
   if (!profile) {
     throw new AppError(404, "User profile not found.", "NotFound");
+  }
+
+  // check parent post
+  const parentPost = await postsRepository.getPostById(postId);
+  if (!parentPost) {
+    throw new AppError(404, "Post not found.", "NotFound");
   }
 
   const data = {
@@ -41,7 +48,7 @@ export const updateCommentService = async (
   }
 
   if (comment.author !== profile.id) {
-    throw new AppError(409, "You cannot update this comment", "Forbidden");
+    throw new AppError(403, "You cannot update this comment", "Forbidden");
   }
 
   const result = await commentsRepository.updateCommentById(
@@ -49,6 +56,10 @@ export const updateCommentService = async (
     profile.id,
     content,
   );
+  if (!result) {
+    throw new AppError(500, "Comment update failed.", "ServerError");
+  }
+
   return result;
 };
 
@@ -70,7 +81,7 @@ export const deleteCommentService = async (
 
   // confirm author
   if (comment.author !== profile.id) {
-    throw new AppError(409, "You cannot delete this comment", "Conflict");
+    throw new AppError(403, "You cannot delete this comment", "Conflict");
   }
 
   // allow delete

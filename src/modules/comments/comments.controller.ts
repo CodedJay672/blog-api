@@ -12,16 +12,17 @@ export const createCommentController = async (req: Request, res: Response) => {
     return res.status(400).send({ error: validated.array() });
   }
 
-  const data = matchedData<{ id: string; content: string }>(req, {
+  const { id, ...content } = matchedData<{
+    id: string;
+    content: string;
+    imgUrl: string;
+  }>(req, {
     locations: ["params", "body"],
   });
   const { id: userId } = req.user;
 
   // insert comment
-  const result = await createCommentService(data.id, userId, {
-    content: data.content,
-    imgUrl: "fake-image",
-  });
+  const result = await createCommentService(id, userId, content);
   res.status(201).json(result);
 };
 
