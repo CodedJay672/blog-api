@@ -16,6 +16,7 @@ import postsRouter from "./modules/posts/posts.routes.js";
 import refreshTokenRouter from "./modules/auth/refresh-token/refresh.routers.js";
 import profileRouter from "./modules/profiles/profile.routes.js";
 import likesRouter from "./modules/likes/likes.route.js";
+import commentsRouter from "./modules/comments/comments.route.js";
 
 import { errorHander } from "./modules/middleware/error.middleware.js";
 import { closeDb } from "./db/client.js";
@@ -53,6 +54,7 @@ app.use("/posts", uploads.array("post_images", 3), postsRouter);
 app.use("/refresh-token", refreshTokenRouter);
 app.use("/profile", uploads.single("profile_img"), profileRouter);
 app.use("/likes", likesRouter);
+app.use("/comments", commentsRouter);
 
 app.use("/health", healthRouter);
 

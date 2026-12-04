@@ -14,6 +14,20 @@ export const postsRepository = {
     return post;
   },
 
+  async getPostById(postId: string) {
+    const [result] = await db
+      .select({
+        id: posts.id,
+        content: posts.content,
+        imgUrl: posts.imgUrl,
+        authorId: posts.authorId,
+      })
+      .from(posts)
+      .where(eq(posts.id, postId));
+
+    return result;
+  },
+
   async getPostByIdWithUserInfo(postId: string, authorId: string) {
     const postWithUserId = await db.query.posts.findFirst({
       where: {
