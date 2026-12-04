@@ -22,6 +22,7 @@ export const comments = pgTable(
   },
   (table) => [
     index("comments_parent_post_id_idx").on(table.id, table.parentId),
+    index("comment_author_id_idx").on(table.author),
   ],
 );
 
