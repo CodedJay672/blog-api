@@ -55,6 +55,12 @@ export const postsRepository = {
             postId: true,
           },
         },
+        bookmarks: {
+          columns: {
+            userId: true,
+            createdAt: true,
+          },
+        },
       },
     });
 
@@ -109,6 +115,12 @@ export const postsRepository = {
           columns: {
             userId: true,
             postId: true,
+          },
+        },
+        bookmarks: {
+          columns: {
+            userId: true,
+            createdAt: true,
           },
         },
       },

@@ -1,10 +1,16 @@
+import type { Response } from "express";
+
 import { AppError } from "@/utils/app.error.js";
 import { refreshTokenRepository } from "./refresh.repositories.js";
 import { hashToken } from "@/utils/hash-refresh-token.js";
 import { signAccessToken, signRefreshToken } from "@/utils/jwt.js";
 import type { RefreshTokensInsert } from "@/db/schema/refresh-token.js";
+import { clearCookie } from "@/utils/cookie.js";
 
-export const refreshAccessTokenService = async (token: string) => {
+export const refreshAccessTokenService = async (
+  token: string,
+  res: Response,
+) => {
   //verify token
   const tokenHash = hashToken(token);
   const persistedToken =
@@ -22,7 +28,11 @@ export const refreshAccessTokenService = async (token: string) => {
   }
 
   if (persistedToken.isRevoked) {
+    // revoke the whole session
     await refreshTokenRepository.revokeSession(persistedToken.sessionId);
+    // clear the auth cookies
+    clearCookie(res);
+
     throw new AppError(
       409,
       "Suspected fraudulent request. Sessions revoked.",

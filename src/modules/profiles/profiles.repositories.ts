@@ -29,7 +29,45 @@ export const profilesRepository = {
         username: true,
       },
       where: {
-        id: input,
+        userId: input,
+      },
+      with: {
+        user: {
+          columns: {
+            id: true,
+            email: true,
+            isVerified: true,
+          },
+        },
+        saved: true,
+        posts: true,
+      },
+    });
+
+    return profileWithUser;
+  },
+
+  async getProfileByUserId(userId: string) {
+    const [profile] = await db
+      .select({
+        id: profiles.id,
+      })
+      .from(profiles)
+      .where(eq(profiles.userId, userId));
+
+    return profile;
+  },
+
+  async getUserProfileByUsername(username: string) {
+    const profileWithUser = await db.query.profiles.findFirst({
+      columns: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        username: true,
+      },
+      where: {
+        username,
       },
       with: {
         user: {
@@ -46,26 +84,11 @@ export const profilesRepository = {
     return profileWithUser;
   },
 
-  async getProfileByUserId(userId: string) {
-    const [profile] = await db
-      .select({
-        id: profiles.id,
-        firstName: profiles.firstName,
-        lastName: profiles.lastName,
-        imgUrl: profiles.imgUrl,
-        username: profiles.username,
-      })
-      .from(profiles)
-      .where(eq(profiles.userId, userId));
-
-    return profile;
-  },
-
   async updateProfile(profileId: string, input: ProfilesUpdate) {
     const [profile] = await db
       .update(profiles)
       .set(input)
-      .where(and(eq(profiles.id, profileId)))
+      .where(eq(profiles.id, profileId))
       .returning({
         id: profiles.id,
         firstName: profiles.firstName,

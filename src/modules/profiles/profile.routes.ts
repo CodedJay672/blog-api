@@ -5,8 +5,9 @@ import { authMiddleware } from "../middleware/auth.middleware.js";
 import {
   createProfileController,
   updateProfileController,
-  getUserProfileController,
   deleteUserProfileController,
+  getLoggedInUserProfileController,
+  getUserByUsernameController,
 } from "./profiles.controllers.js";
 
 const router = Router();
@@ -28,36 +29,30 @@ router.post(
 );
 
 router.put(
-  "/:id/update",
+  "/update",
   body("firstName").trim().notEmpty().withMessage("First Name is required."),
   body("lastName").trim().notEmpty().withMessage("Lastname is required."),
   body("username").trim().notEmpty().withMessage("Username is required."),
-  param("id")
-    .trim()
-    .notEmpty()
-    .withMessage("Username or Profile id is missing."),
   header("Authorization").notEmpty().withMessage("Access token is missing."),
   authMiddleware,
   updateProfileController,
 );
 
 router.get(
-  "/:id",
-  param("id")
-    .trim()
-    .notEmpty()
-    .withMessage("Username or Profile Id is missing."),
-  getUserProfileController,
+  "/me",
+  header("Authorization").notEmpty().withMessage("Bearer token is missing."),
+  authMiddleware,
+  getLoggedInUserProfileController,
+);
+
+router.get(
+  "/:username/info",
+  param("username").trim().notEmpty().withMessage("Username is missing."),
+  getUserByUsernameController,
 );
 
 router.delete(
-  "/:id",
-  param("id")
-    .trim()
-    .notEmpty()
-    .withMessage("Profile ID is missing.")
-    .isUUID()
-    .withMessage("Invalid profile ID signature"),
+  "/me",
   header("Authorization")
     .notEmpty()
     .withMessage("Unauthorized. Token is missing"),

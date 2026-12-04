@@ -7,10 +7,6 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.profiles.userId,
       to: r.users.id,
     }),
-    saved: r.many.posts({
-      from: r.profiles.id.through(r.bookemarks.userId),
-      to: r.posts.id.through(r.bookemarks.postId),
-    }),
     following: r.many.follows({
       from: r.profiles.id,
       to: r.follows.followingId,
@@ -19,6 +15,7 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.profiles.id,
       to: r.follows.followerId,
     }),
+    saved: r.many.bookmarks(),
     posts: r.many.posts(),
   },
   refreshTokens: {
@@ -45,6 +42,17 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     comments: r.many.comments(),
     likes: r.many.likes(),
+    bookmarks: r.many.bookmarks(),
+  },
+  bookmarks: {
+    posts: r.one.posts({
+      from: r.bookmarks.postId,
+      to: r.posts.id,
+    }),
+    users: r.one.profiles({
+      from: r.bookmarks.userId,
+      to: r.profiles.id,
+    }),
   },
   comments: {
     creator: r.one.profiles({

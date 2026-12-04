@@ -36,18 +36,12 @@ export const createProfileService = async (
 
 export const updateProfileService = async (
   userId: string,
-  input: string,
   data: ProfilesUpdate,
 ) => {
   // get the existing profile details
-  const profile = await profilesRepository.selectProfileWithUserInfo(input);
+  const profile = await profilesRepository.getProfileByUserId(userId);
   if (!profile) {
     throw new AppError(404, "Profile not found", "NotFound");
-  }
-
-  // check if user is valid
-  if (profile.user?.id !== userId) {
-    throw new AppError(401, "Invalid user request", "AuthorizationError");
   }
 
   // update the profile information with data
@@ -68,16 +62,20 @@ export const getUserProfileInfo = async (input: string) => {
   return profile;
 };
 
-export const deleteUserProfile = async (userId: string, input: string) => {
-  // get user profile info
-  const profile = await profilesRepository.selectProfileWithUserInfo(input);
+export const getUserProfileByusernameService = async (username: string) => {
+  const profile = profilesRepository.getUserProfileByUsername(username);
   if (!profile) {
-    throw new AppError(404, "Profile was not found.", "NotFound");
+    throw new AppError(404, "Profile not found.", "NotFound");
   }
 
-  // verify that request comes from owner
-  if (profile.user?.id !== userId) {
-    throw new AppError(403, "You can only delete your profile.", "Forbidden");
+  return profile;
+};
+
+export const deleteUserProfile = async (userId: string) => {
+  // get user profile info
+  const profile = await profilesRepository.getProfileByUserId(userId);
+  if (!profile) {
+    throw new AppError(404, "Profile was not found.", "NotFound");
   }
 
   // go ahead and delete

@@ -14,7 +14,7 @@ export const refreshController = async (req: Request, res: Response) => {
     locations: ["cookies"],
   });
 
-  const result = await refreshAccessTokenService(data.refreshToken);
+  const result = await refreshAccessTokenService(data.refreshToken, res);
 
   setAuthCookie(res, {
     accessToken: result.newAccessToken,

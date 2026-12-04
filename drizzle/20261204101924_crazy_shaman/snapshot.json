@@ -1,0 +1,118 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f6054f04-8154-43ac-b71e-07567efaf484",
+  "prevIds": [
+    "b617ae23-23a1-4ee9-9356-1466491f1871"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bookmarks",
+        "bookmarks_users_id_posts_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.bookmarks_users_id_posts_id_idx",
+        "n|idx|public.bookmarks_users_id_posts_id_idx",
+        "e|idx|public.bookmarks_users_id_posts_id_idx",
+        "n|rel|public.bookmarks_users_id_posts_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bookmarks",
+        "n|sch|public",
+        "n|col|public.bookmarks.user_id",
+        "n|col|public.bookmarks.post_id"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "bc6a487ecd5b4e42"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "comments",
+        "comment_author_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.comment_author_id_idx",
+        "n|idx|public.comment_author_id_idx",
+        "e|idx|public.comment_author_id_idx",
+        "n|rel|public.comment_author_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|col|public.comments.author"
+      ]
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bookmarks"
+      ],
+      "writes": [
+        "s|fk|public.bookmarks.bookmarks_post_id_posts_id_fkey",
+        "n|fk|public.bookmarks.bookmarks_post_id_posts_id_fkey",
+        "e|fk|public.bookmarks.bookmarks_post_id_posts_id_fkey",
+        "n|con|public.bookmarks.bookmarks_post_id_posts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bookmarks",
+        "n|sch|public",
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.bookmarks.post_id",
+        "n|col|public.posts.id",
+        "e|uniqueness|public.posts.id"
+      ],
+      "sqlHash": "1b892cb7c131192c"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "comments",
+        "name": "comment_author_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "author",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"bookmarks_users_id_posts_id_idx\"]",
+      "set": {
+        "isUnique": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"bookmarks\",\"bookmarks_post_id_posts_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    }
+  ]
+}

@@ -30,16 +30,16 @@ export const updateProfileController = async (req: Request, res: Response) => {
   }
 
   // get request body data with user payload from header
-  const data = matchedData<ProfilesUpdate & { id: string }>(req, {
-    locations: ["body", "params"],
+  const data = matchedData<ProfilesUpdate>(req, {
+    locations: ["body"],
   });
-  const user = req.user;
+  const { id } = req.user;
 
   if (req.file) {
     // handle profile picture change
   }
 
-  const result = await updateProfileService(user.id, data.id, data);
+  const result = await updateProfileService(id, data);
   res.status(200).json(result);
 };
 
@@ -61,21 +61,45 @@ export const getUserProfileController = async (req: Request, res: Response) => {
   res.status(200).json(result);
 };
 
+export const getLoggedInUserProfileController = async (
+  req: Request,
+  res: Response,
+) => {
+  const { getUserProfileInfo } = await import("./profiles.services.js");
+
+  const { id } = req.user;
+  const result = await getUserProfileInfo(id);
+
+  res.status(200).json(result);
+};
+
+export const getUserByUsernameController = async (
+  req: Request,
+  res: Response,
+) => {
+  const { getUserProfileByusernameService } =
+    await import("./profiles.services.js");
+
+  //validate
+  const validate = validationResult(req);
+  if (!validate.isEmpty()) {
+    return res.status(400).send({ error: validate.array() });
+  }
+  const { username } = matchedData<{ username: string }>(req, {
+    locations: ["params"],
+  });
+
+  const result = await getUserProfileByusernameService(username);
+  res.status(200).json(result);
+};
+
 export const deleteUserProfileController = async (
   req: Request,
   res: Response,
 ) => {
   const { deleteUserProfile } = await import("./profiles.services.js");
-
-  // validation result
-  const validation = validationResult(req);
-  if (!validation.isEmpty()) {
-    return res.status(400).send({ error: validation.array() });
-  }
-
-  const data = matchedData<{ id: string }>(req, { locations: ["params"] });
   const { id } = req.user;
 
-  await deleteUserProfile(id, data.id);
+  await deleteUserProfile(id);
   res.status(204).end();
 };

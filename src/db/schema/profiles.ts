@@ -27,6 +27,7 @@ export const profiles = pgTable(
   },
   (table) => [
     unique("unique_profile_by_username").on(table.username),
+    uniqueIndex("profile_by_username_idx").on(table.username),
     uniqueIndex("profiles_user_id_idx").on(table.userId),
   ],
 );
