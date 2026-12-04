@@ -5,15 +5,21 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { profiles } from "./profiles.js";
 
 export const follows = pgTable(
   "follows",
   {
-    followerId: uuid("follower_id"),
-    followingId: uuid("following_id"),
+    followerId: uuid("follower_id").references(() => profiles.id, {
+      onDelete: "cascade",
+    }),
+    followingId: uuid("following_id").references(() => profiles.id, {
+      onDelete: "cascade",
+    }),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
+      .defaultNow()
       .$onUpdateFn(() => new Date()),
   },
   (t) => [
@@ -23,7 +29,6 @@ export const follows = pgTable(
     index("follows_follower_follower_idx").on(t.followerId, t.followingId),
   ],
 );
-
 
 export type FollowsSelect = typeof follows.$inferSelect;
 export type FollowsInsert = typeof follows.$inferInsert;

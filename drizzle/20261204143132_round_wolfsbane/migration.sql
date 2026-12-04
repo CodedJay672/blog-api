@@ -1,0 +1,1 @@
+ALTER TABLE "follows" ALTER COLUMN "updated_at" SET DEFAULT now();

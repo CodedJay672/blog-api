@@ -39,8 +39,14 @@ export const profilesRepository = {
             isVerified: true,
           },
         },
-        saved: true,
-        posts: true,
+        saved: {
+          limit: 20,
+        },
+        posts: {
+          limit: 20,
+        },
+        followers: true,
+        following: true,
       },
     });
 
@@ -51,6 +57,7 @@ export const profilesRepository = {
     const [profile] = await db
       .select({
         id: profiles.id,
+        username: profiles.username,
       })
       .from(profiles)
       .where(eq(profiles.userId, userId));
@@ -77,7 +84,11 @@ export const profilesRepository = {
             isVerified: true,
           },
         },
-        posts: true,
+        posts: {
+          limit: 20,
+        },
+        followers: true,
+        following: true,
       },
     });
 

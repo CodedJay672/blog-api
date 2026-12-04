@@ -18,6 +18,7 @@ import profileRouter from "./modules/profiles/profile.routes.js";
 import likesRouter from "./modules/likes/likes.route.js";
 import commentsRouter from "./modules/comments/comments.route.js";
 import bookmarkRouter from "./modules/bookmarks/bookmark.router.js";
+import followRouter from "./modules/follows/follows.route.js";
 
 import { errorHander } from "./modules/middleware/error.middleware.js";
 import { closeDb } from "./db/client.js";
@@ -57,6 +58,7 @@ app.use("/profile", uploads.single("profile_img"), profileRouter);
 app.use("/likes", likesRouter);
 app.use("/comments", commentsRouter);
 app.use("/bookmarks", bookmarkRouter);
+app.use("/follow", followRouter);
 
 app.use("/health", healthRouter);
 

@@ -1,0 +1,143 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e724320e-490a-4fd4-aa40-8b70143919de",
+  "prevIds": [
+    "f6054f04-8154-43ac-b71e-07567efaf484"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "profiles",
+        "profile_by_username_idx"
+      ],
+      "writes": [
+        "s|idx|public.profile_by_username_idx",
+        "n|idx|public.profile_by_username_idx",
+        "e|idx|public.profile_by_username_idx",
+        "n|rel|public.profile_by_username_idx"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "follows"
+      ],
+      "writes": [
+        "s|fk|public.follows.follows_follower_id_profiles_id_fkey",
+        "n|fk|public.follows.follows_follower_id_profiles_id_fkey",
+        "e|fk|public.follows.follows_follower_id_profiles_id_fkey",
+        "n|con|public.follows.follows_follower_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.follows",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.follows.follower_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "follows"
+      ],
+      "writes": [
+        "s|fk|public.follows.follows_following_id_profiles_id_fkey",
+        "n|fk|public.follows.follows_following_id_profiles_id_fkey",
+        "e|fk|public.follows.follows_following_id_profiles_id_fkey",
+        "n|con|public.follows.follows_following_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.follows",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.follows.following_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "profile_by_username_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "username",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "follows",
+        "name": "follows_follower_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "follower_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "follows",
+        "name": "follows_following_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "following_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

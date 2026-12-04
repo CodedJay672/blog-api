@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "74450ce6-7365-4115-86c0-15dc5d8e275d",
+  "prevIds": [
+    "e724320e-490a-4fd4-aa40-8b70143919de"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "follows",
+        "updated_at"
+      ],
+      "writes": [
+        "s|colprop|public.follows.updated_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.follows",
+        "n|sch|public",
+        "n|col|public.follows.updated_at"
+      ],
+      "sqlHash": "e97766a5f0c40d9e"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"follows\",\"updated_at\"]",
+      "set": {
+        "default": "now()"
+      }
+    }
+  ]
+}

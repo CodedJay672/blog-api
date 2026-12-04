@@ -1,0 +1,3 @@
+CREATE UNIQUE INDEX "profile_by_username_idx" ON "profiles" ("username");--> statement-breakpoint
+ALTER TABLE "follows" ADD CONSTRAINT "follows_follower_id_profiles_id_fkey" FOREIGN KEY ("follower_id") REFERENCES "profiles"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "follows" ADD CONSTRAINT "follows_following_id_profiles_id_fkey" FOREIGN KEY ("following_id") REFERENCES "profiles"("id") ON DELETE CASCADE;
