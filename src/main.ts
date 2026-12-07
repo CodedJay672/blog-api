@@ -19,6 +19,7 @@ import likesRouter from "./modules/likes/likes.route.js";
 import commentsRouter from "./modules/comments/comments.route.js";
 import bookmarkRouter from "./modules/bookmarks/bookmark.router.js";
 import followRouter from "./modules/follows/follows.route.js";
+import commentLikesRouter from "./modules/comment-likes/comment-likes.route.js";
 
 import { errorHander } from "./modules/middleware/error.middleware.js";
 import { closeDb } from "./db/client.js";
@@ -59,6 +60,7 @@ app.use("/likes", likesRouter);
 app.use("/comments", commentsRouter);
 app.use("/bookmarks", bookmarkRouter);
 app.use("/follow", followRouter);
+app.use("/comment-likes", commentLikesRouter);
 
 app.use("/health", healthRouter);
 

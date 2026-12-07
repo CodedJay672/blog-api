@@ -30,7 +30,6 @@ export const commentsRepository = {
         },
         likes: {
           columns: {
-            id: true,
             creator: true,
           },
         },

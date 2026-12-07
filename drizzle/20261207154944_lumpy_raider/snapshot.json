@@ -1,0 +1,35 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4909b1d9-d384-446a-850a-87c4da920542",
+  "prevIds": [
+    "10aac1c2-2823-49a6-969b-6c8622d16fc8"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "comments_likes",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.comments_likes.id",
+        "n|col|public.comments_likes.id",
+        "e|col|public.comments_likes.id"
+      ],
+      "reads": [
+        "n|tbl|public.comments_likes",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"comments_likes\",\"id\"]"
+    }
+  ]
+}

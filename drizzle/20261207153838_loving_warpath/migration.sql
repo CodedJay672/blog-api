@@ -1,0 +1,3 @@
+ALTER TABLE "comments_likes" RENAME CONSTRAINT "comments_likes_post_id_posts_id_fkey" TO "comments_likes_post_id_comments_id_fkey";--> statement-breakpoint
+ALTER TABLE "comments_likes" DROP CONSTRAINT "comments_likes_creator_profiles_id_fkey", ADD CONSTRAINT "comments_likes_creator_profiles_id_fkey" FOREIGN KEY ("creator") REFERENCES "profiles"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "comments_likes" DROP CONSTRAINT "comments_likes_post_id_comments_id_fkey", ADD CONSTRAINT "comments_likes_post_id_comments_id_fkey" FOREIGN KEY ("post_id") REFERENCES "comments"("id") ON DELETE CASCADE;

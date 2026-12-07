@@ -1,0 +1,1 @@
+ALTER TABLE "comments_likes" DROP COLUMN "id";

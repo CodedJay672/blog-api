@@ -1,0 +1,43 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "de8273c5-fbee-4d66-a65a-8c1b65e82496",
+  "prevIds": [
+    "74450ce6-7365-4115-86c0-15dc5d8e275d"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "comments_likes",
+        "comments_likes_post_creator_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.comments_likes_post_creator_id_idx",
+        "n|idx|public.comments_likes_post_creator_id_idx",
+        "e|idx|public.comments_likes_post_creator_id_idx",
+        "n|rel|public.comments_likes_post_creator_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.comments_likes",
+        "n|sch|public",
+        "n|col|public.comments_likes.post_id",
+        "n|col|public.comments_likes.creator"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "03dfaf6055e90439"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"comments_likes_post_creator_id_idx\"]",
+      "set": {
+        "isUnique": true
+      }
+    }
+  ]
+}

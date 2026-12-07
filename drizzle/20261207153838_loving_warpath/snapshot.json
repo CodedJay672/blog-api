@@ -1,0 +1,104 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "10aac1c2-2823-49a6-969b-6c8622d16fc8",
+  "prevIds": [
+    "de8273c5-fbee-4d66-a65a-8c1b65e82496"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": [
+        "table",
+        "public",
+        "comments_likes"
+      ],
+      "writes": [
+        "s|fk|public.comments_likes.comments_likes_post_id_posts_id_fkey",
+        "n|fk|public.comments_likes.comments_likes_post_id_posts_id_fkey",
+        "n|con|public.comments_likes.comments_likes_post_id_posts_id_fkey",
+        "s|fk|public.comments_likes.comments_likes_post_id_comments_id_fkey",
+        "n|fk|public.comments_likes.comments_likes_post_id_comments_id_fkey",
+        "n|con|public.comments_likes.comments_likes_post_id_comments_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments_likes",
+        "n|sch|public",
+        "e|col|public.comments_likes.post_id"
+      ]
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "comments_likes"
+      ],
+      "writes": [
+        "s|fk|public.comments_likes.comments_likes_creator_profiles_id_fkey",
+        "n|fk|public.comments_likes.comments_likes_creator_profiles_id_fkey",
+        "e|fk|public.comments_likes.comments_likes_creator_profiles_id_fkey",
+        "n|con|public.comments_likes.comments_likes_creator_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments_likes",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.comments_likes.creator",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ],
+      "sqlHash": "a4460d69a9096072"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "comments_likes"
+      ],
+      "writes": [
+        "s|fk|public.comments_likes.comments_likes_post_id_comments_id_fkey",
+        "n|fk|public.comments_likes.comments_likes_post_id_comments_id_fkey",
+        "e|fk|public.comments_likes.comments_likes_post_id_comments_id_fkey",
+        "n|con|public.comments_likes.comments_likes_post_id_comments_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments_likes",
+        "n|sch|public",
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|col|public.comments_likes.post_id",
+        "n|col|public.comments.id",
+        "e|uniqueness|public.comments.id"
+      ],
+      "sqlHash": "041c9e34baf222b2"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"comments_likes\",\"comments_likes_post_id_posts_id_fkey\"]",
+      "set": {
+        "name": "comments_likes_post_id_comments_id_fkey"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"comments_likes\",\"comments_likes_creator_profiles_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"comments_likes\",\"comments_likes_post_id_comments_id_fkey\"]",
+      "set": {
+        "tableTo": "comments",
+        "onDelete": "CASCADE"
+      }
+    }
+  ]
+}
