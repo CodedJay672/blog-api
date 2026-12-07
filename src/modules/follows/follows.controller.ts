@@ -13,7 +13,15 @@ export const addFollowerController = async (req: Request, res: Response) => {
   const { username } = matchedData<{ username: string }>(req, {
     locations: ["params"],
   });
-  const { id } = req.user;
+
+  if (!req.profile) {
+    return res.status(400).send({ error: "Profile is required." });
+  }
+  const { id, username: profileUsername } = req.profile;
+
+  if (profileUsername === username) {
+    return res.status(409).send({ error: "You cannot follow yourself." });
+  }
 
   const result = await followProfileService(id, username);
   res.status(200).json({ success: !!result });
@@ -31,7 +39,15 @@ export const removeFollowerController = async (req: Request, res: Response) => {
   const { username } = matchedData<{ username: string }>(req, {
     locations: ["params"],
   });
-  const { id } = req.user;
+
+  if (!req.profile) {
+    return res.status(400).send({ error: "Profile is required." });
+  }
+  const { id, username: profileUsername } = req.profile;
+
+  if (profileUsername === username) {
+    return res.status(409).send({ error: "You cannot unfollow yourself." });
+  }
 
   const result = await unfollowProfileService(id, username);
   res.status(200).json({ success: !!result });

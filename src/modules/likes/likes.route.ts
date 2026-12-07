@@ -6,6 +6,7 @@ import {
   unlikePostController,
 } from "./likes.controller.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
+import { profileMiddleware } from "../middleware/profile.middleware.js";
 
 const router = Router();
 
@@ -25,6 +26,7 @@ router.post(
     .isUUID()
     .withMessage("Invalid author Id"),
   authMiddleware,
+  profileMiddleware,
   likePostController,
 );
 router.delete(
@@ -43,6 +45,7 @@ router.delete(
     .withMessage("Invalid author Id"),
   header("Authorization").notEmpty().withMessage("Missing bearer token"),
   authMiddleware,
+  profileMiddleware,
   unlikePostController,
 );
 

@@ -9,6 +9,7 @@ import {
   updatePostController,
 } from "./posts.conttollers.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
+import { profileMiddleware } from "../middleware/profile.middleware.js";
 
 const router = Router();
 
@@ -22,6 +23,7 @@ router.post(
   body("content").trim().notEmpty().withMessage("Content must not be empty."),
   body("imgUrl").trim().isString().withMessage("Invalid image url").optional(),
   authMiddleware,
+  profileMiddleware,
   createPostsController,
 );
 router.get("/", getAllPostsController);
@@ -51,14 +53,9 @@ router.put(
     .withMessage("Post ID is missing.")
     .isUUID()
     .withMessage("Invalid Post ID"),
-  query("creatorId")
-    .trim()
-    .notEmpty()
-    .withMessage("Author ID is missing.")
-    .isUUID()
-    .withMessage("Invalid creator ID"),
   header("Authorization").notEmpty().withMessage("Unauthorized user"),
   authMiddleware,
+  profileMiddleware,
   updatePostController,
 );
 router.delete(
@@ -69,14 +66,9 @@ router.delete(
     .withMessage("Post Id is missing.")
     .isUUID()
     .withMessage("Invalid post id"),
-  query("creatorId")
-    .trim()
-    .notEmpty()
-    .withMessage("Creator Id is missing.")
-    .isUUID()
-    .withMessage("Invalid creator id"),
   header("Authorization").notEmpty().withMessage("Missing access token."),
   authMiddleware,
+  profileMiddleware,
   deletePostController,
 );
 

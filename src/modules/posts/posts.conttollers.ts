@@ -14,7 +14,10 @@ export const createPostsController = async (req: Request, res: Response) => {
   const data = matchedData<{ content: string }>(req, {
     locations: ["body"],
   });
-  const { id } = req.user;
+  if (!req.profile) {
+    return res.status(400).send({ error: "Profile is required." });
+  }
+  const { id } = req.profile;
 
   // handle image upload to get image url
   const imgFiles = req.files;
@@ -65,10 +68,13 @@ export const updatePostController = async (req: Request, res: Response) => {
   const data = matchedData<{
     content: string;
     id: string;
-    creatorId: string;
     imgUrl: string;
-  }>(req, { locations: ["body", "params", "query"] });
-  const { id } = req.user;
+  }>(req, { locations: ["body", "params"] });
+
+  if (!req.profile) {
+    return res.status(400).send({ error: "Profile is required." });
+  }
+  const { id } = req.profile;
 
   const result = await updatePostService(id, data);
 
@@ -87,10 +93,13 @@ export const deletePostController = async (req: Request, res: Response) => {
   // request data
   const data = matchedData<{
     id: string;
-    creatorId: string;
-  }>(req, { locations: ["params", "query"] });
-  const { id } = req.user;
+  }>(req, { locations: ["params"] });
 
-  const result = await deletePostService(id, data.id, data.creatorId);
+  if (!req.profile) {
+    return res.status(400).send({ error: "Profile is required." });
+  }
+  const { id } = req.profile;
+
+  const result = await deletePostService(id, data.id);
   res.status(200).json(result);
 };

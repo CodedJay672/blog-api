@@ -8,12 +8,6 @@ export const addLikeService = async (
   creatorId: string,
   authorId: string,
 ) => {
-  // get the user profile
-  const profile = await profilesRepository.getProfileByUserId(creatorId);
-  if (!profile) {
-    throw new AppError(404, "User profile was not found.", "NotFound");
-  }
-
   // check post existence
   const postExists = await postsRepository.getPostByIdWithUserInfo(
     postId,
@@ -24,26 +18,20 @@ export const addLikeService = async (
   }
 
   // like the post
-  const isLiked = await likesRepository.addLike(postId, profile.id);
+  const isLiked = await likesRepository.addLike(postId, creatorId);
   return { isLiked: !!isLiked };
 };
 
 export const removeLikeService = async (
   postId: string,
-  userId: string,
+  profileId: string,
   authorId: string,
 ) => {
-  // verify user profile
-  const profile = await profilesRepository.getProfileByUserId(userId);
-  if (!profile) {
-    throw new AppError(404, "User profile not found.", "NotFound");
-  }
-
   const post = await postsRepository.getPostByIdWithUserInfo(postId, authorId);
   if (!post) {
     throw new AppError(404, "Post was not found.", "NotFound");
   }
 
-  const result = await likesRepository.removeLike(postId, profile.id);
+  const result = await likesRepository.removeLike(postId, profileId);
   return { isUnliked: !!result };
 };

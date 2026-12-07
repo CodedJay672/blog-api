@@ -33,7 +33,11 @@ export const updateProfileController = async (req: Request, res: Response) => {
   const data = matchedData<ProfilesUpdate>(req, {
     locations: ["body"],
   });
-  const { id } = req.user;
+
+  if (!req.profile) {
+    return res.status(404).json({ error: "Profile not found." });
+  }
+  const { id } = req.profile;
 
   if (req.file) {
     // handle profile picture change
@@ -98,7 +102,11 @@ export const deleteUserProfileController = async (
   res: Response,
 ) => {
   const { deleteUserProfile } = await import("./profiles.services.js");
-  const { id } = req.user;
+
+  if (!req.profile) {
+    return res.status(401).json({ error: "Unauthorized. Token is missing." });
+  }
+  const { id } = req.profile;
 
   await deleteUserProfile(id);
   res.status(204).end();

@@ -43,22 +43,21 @@ export const getPostByIdService = async (postId: string, profileId: string) => {
 };
 
 export const updatePostService = async (
-  userId: string,
+  profileId: string,
   data: {
     content: string;
     id: string;
-    creatorId: string;
     imgUrl: string;
   },
 ) => {
-  // get the profile
-  const profileInfo = await profilesRepository.getProfileByUserId(userId);
-  if (!profileInfo) {
-    throw new AppError(404, "User not found.", "AuthorizationError");
+  // get the post
+  const oldPost = await postsRepository.getPostById(data.id);
+  if (!oldPost) {
+    throw new AppError(404, "Post not found.", "NotFound");
   }
 
   // logged in user must be the creator
-  if (profileInfo.id !== data.creatorId) {
+  if (oldPost.authorId !== profileId) {
     throw new AppError(
       401,
       "You cannot update this post.",
@@ -66,11 +65,10 @@ export const updatePostService = async (
     );
   }
 
-  const post = await postsRepository.updatePostByProfileId(
-    data.id,
-    data.creatorId,
-    { content: data.content, imgUrl: data.imgUrl },
-  );
+  const post = await postsRepository.updatePostByProfileId(data.id, profileId, {
+    content: data.content,
+    imgUrl: data.imgUrl,
+  });
   if (!post) {
     throw new AppError(500, "Post update failed", "ServerError");
   }
@@ -78,17 +76,16 @@ export const updatePostService = async (
   return post;
 };
 
-export const deletePostService = async (
-  userId: string,
-  postId: string,
-  creatorId: string,
-) => {
-  const profile = await profilesRepository.getProfileByUserId(userId);
-  if (!profile) {
-    throw new AppError(404, "Profile not found.", "NotFound.");
+export const deletePostService = async (profileId: string, postId: string) => {
+  // get the post
+  const post = await postsRepository.getPostById(postId);
+  if (!post) {
+    throw new AppError(404, "Post not found.", "NotFound");
   }
 
-  if (profile.id !== creatorId) {
+  // logged in user must be the creator
+  const creatorId = post.authorId;
+    if (profileId !== creatorId) {
     throw new AppError(
       401,
       "You cannot delete this post",

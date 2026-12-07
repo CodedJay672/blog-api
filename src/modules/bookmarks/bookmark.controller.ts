@@ -16,7 +16,12 @@ export const createBookmarksController = async (
   const { postId } = matchedData<{ postId: string }>(req, {
     locations: ["params"],
   });
-  const { id } = req.user;
+
+  if (!req.profile) {
+    return res.status(400).json({ message: "User profile is required" });
+  }
+
+  const { id } = req.profile;
 
   const result = await createBookmarkService(id, postId);
   res.status(201).json(result);
@@ -34,7 +39,11 @@ export const removeBookmarkController = async (req: Request, res: Response) => {
   const { postId } = matchedData<{ postId: string }>(req, {
     locations: ["params"],
   });
-  const { id } = req.user;
+  if (!req.profile) {
+    return res.status(400).json({ message: "User profile is required." });
+  }
+
+  const { id } = req.profile;
 
   const result = await removeBookmarkService(id, postId);
   res.status(204).end();

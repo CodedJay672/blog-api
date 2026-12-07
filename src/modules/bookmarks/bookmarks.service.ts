@@ -1,17 +1,13 @@
 import { bookmarksRepository } from "./bookmark.repository.js";
 import { AppError } from "@/utils/app.error.js";
-import { profilesRepository } from "../profiles/profiles.repositories.js";
 
-export const createBookmarkService = async (userId: string, postId: string) => {
-  // verify user profile
-  const profile = await profilesRepository.getProfileByUserId(userId);
-  if (!profile) {
-    throw new AppError(404, "User profile was not found", "NotFound");
-  }
-
+export const createBookmarkService = async (
+  profileId: string,
+  postId: string,
+) => {
   // check if user already bookmarked post
   const bookmarkExists = await bookmarksRepository.getBookmark(
-    profile.id,
+    profileId,
     postId,
   );
   if (!!bookmarkExists) {
@@ -24,7 +20,7 @@ export const createBookmarkService = async (userId: string, postId: string) => {
 
   // add the user bookmarks
   const result = await bookmarksRepository.createBookmark({
-    userId: profile.id,
+    userId: profileId,
     postId,
   });
   if (!result) {
@@ -34,21 +30,18 @@ export const createBookmarkService = async (userId: string, postId: string) => {
   return result;
 };
 
-export const removeBookmarkService = async (userId: string, postId: string) => {
-  // verify user profile
-  const profile = await profilesRepository.getProfileByUserId(userId);
-  if (!profile) {
-    throw new AppError(404, "User profile was not found", "NotFound");
-  }
-
+export const removeBookmarkService = async (
+  profileId: string,
+  postId: string,
+) => {
   // confirm bookmark
-  const isExisting = await bookmarksRepository.getBookmark(profile.id, postId);
+  const isExisting = await bookmarksRepository.getBookmark(profileId, postId);
   if (!isExisting) {
     throw new AppError(404, "Post was not found.", "NotFound");
   }
 
   // remove from bookmarks
-  const result = await bookmarksRepository.removeBookmark(profile.id, postId);
+  const result = await bookmarksRepository.removeBookmark(profileId, postId);
   if (!result) {
     throw new AppError(500, "Bookmark removal failed.", "ServerError");
   }

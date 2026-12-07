@@ -6,6 +6,7 @@ import {
   createBookmarksController,
   removeBookmarkController,
 } from "./bookmark.controller.js";
+import { profileMiddleware } from "../middleware/profile.middleware.js";
 
 const router = Router();
 
@@ -19,6 +20,7 @@ router.post(
     .withMessage("Invalid post id."),
   header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   authMiddleware,
+  profileMiddleware,
   createBookmarksController,
 );
 
@@ -32,6 +34,7 @@ router.delete(
     .withMessage("Invalid post Id"),
   header("Authorization").notEmpty().withMessage("Bearer token is missing"),
   authMiddleware,
+  profileMiddleware,
   removeBookmarkController,
 );
 

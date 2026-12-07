@@ -7,6 +7,7 @@ import {
   getCommentController,
   updateCommentController,
 } from "./comments.controller.js";
+import { profileMiddleware } from "../middleware/profile.middleware.js";
 
 const router = Router();
 
@@ -31,6 +32,7 @@ router.post(
     .withMessage("Invalid comment Id"),
   header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   authMiddleware,
+  profileMiddleware,
   createCommentController,
 );
 router.put(
@@ -45,6 +47,7 @@ router.put(
     .isUUID()
     .withMessage("Invalid comment id."),
   authMiddleware,
+  profileMiddleware,
   updateCommentController,
 );
 router.delete(
@@ -57,6 +60,7 @@ router.delete(
     .withMessage("Invalid comment Id"),
   header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   authMiddleware,
+  profileMiddleware,
   deleteCommentController,
 );
 

@@ -14,9 +14,13 @@ export const likePostController = async (req: Request, res: Response) => {
   const data = matchedData<{ id: string; authorId: string }>(req, {
     locations: ["params", "query"],
   });
-  const { id: userId } = req.user;
 
-  const result = await addLikeService(data.id, userId, data.authorId);
+  if (!req.profile) {
+    return res.status(400).send({ error: "Profile is required." });
+  }
+  const { id: profileId } = req.profile;
+
+  const result = await addLikeService(data.id, profileId, data.authorId);
   res.status(201).json(result);
 };
 
@@ -32,8 +36,11 @@ export const unlikePostController = async (req: Request, res: Response) => {
   const data = matchedData<{ id: string; authorId: string }>(req, {
     locations: ["params", "query"],
   });
-  const { id } = req.user;
+  if (!req.profile) {
+    return res.status(400).send({ error: "Profile is required." });
+  }
+  const { id: profileId } = req.profile;
 
-  const result = await removeLikeService(data.id, id, data.authorId);
+  const result = await removeLikeService(data.id, profileId, data.authorId);
   res.status(200).json(result);
 };

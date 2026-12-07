@@ -19,10 +19,15 @@ export const createCommentController = async (req: Request, res: Response) => {
   }>(req, {
     locations: ["params", "body"],
   });
-  const { id: userId } = req.user;
+
+  // get profile from request
+  if (!req.profile) {
+    return res.status(400).send({ error: "Profile is required." });
+  }
+  const { id: profileId } = req.profile;
 
   // insert comment
-  const result = await createCommentService(id, userId, content);
+  const result = await createCommentService(id, profileId, content);
   res.status(201).json(result);
 };
 
@@ -41,14 +46,19 @@ export const updateCommentController = async (req: Request, res: Response) => {
       locations: ["body", "params"],
     },
   );
-  const { id: userId } = req.user;
+
+  // get user profile from request
+  if (!req.profile) {
+    return res.status(400).send({ error: "Profile is required." });
+  }
+  const { id: profileId } = req.profile;
 
   const payload = {
     content: data.content,
     imgUrl: data.imgUrl,
   } as CommentsUpdate;
 
-  const result = await updateCommentService(data.id, userId, payload);
+  const result = await updateCommentService(data.id, profileId, payload);
   res.status(200).json(result);
 };
 
@@ -65,7 +75,10 @@ export const deleteCommentController = async (req: Request, res: Response) => {
   const { commentId } = matchedData<{ commentId: string }>(req, {
     locations: ["params"],
   });
-  const { id } = req.user;
+  if (!req.profile) {
+    return res.status(400).send({ error: "Profile is required." });
+  }
+  const { id } = req.profile;
 
   const result = await deleteCommentService(id, commentId);
   res.status(204).end();

@@ -9,6 +9,7 @@ import {
   getLoggedInUserProfileController,
   getUserByUsernameController,
 } from "./profiles.controllers.js";
+import { profileMiddleware } from "../middleware/profile.middleware.js";
 
 const router = Router();
 
@@ -35,6 +36,7 @@ router.put(
   body("username").trim().notEmpty().withMessage("Username is required."),
   header("Authorization").notEmpty().withMessage("Access token is missing."),
   authMiddleware,
+  profileMiddleware,
   updateProfileController,
 );
 
@@ -57,6 +59,7 @@ router.delete(
     .notEmpty()
     .withMessage("Unauthorized. Token is missing"),
   authMiddleware,
+  profileMiddleware,
   deleteUserProfileController,
 );
 

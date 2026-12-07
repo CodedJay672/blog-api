@@ -6,6 +6,10 @@ declare global {
     interface Request {
       user: SessionPayload;
       purpose?: OTPSelect["purpose"];
+      profile?: {
+        id: string;
+        username: string | null;
+      };
     }
   }
 }

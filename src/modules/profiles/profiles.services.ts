@@ -35,18 +35,12 @@ export const createProfileService = async (
 };
 
 export const updateProfileService = async (
-  userId: string,
+  profileId: string,
   data: ProfilesUpdate,
 ) => {
-  // get the existing profile details
-  const profile = await profilesRepository.getProfileByUserId(userId);
-  if (!profile) {
-    throw new AppError(404, "Profile not found", "NotFound");
-  }
-
   // update the profile information with data
   const updatedProfile = await profilesRepository.updateProfile(
-    profile.id,
+    profileId,
     data,
   );
   return updatedProfile;
@@ -71,14 +65,8 @@ export const getUserProfileByusernameService = async (username: string) => {
   return profile;
 };
 
-export const deleteUserProfile = async (userId: string) => {
-  // get user profile info
-  const profile = await profilesRepository.getProfileByUserId(userId);
-  if (!profile) {
-    throw new AppError(404, "Profile was not found.", "NotFound");
-  }
-
+export const deleteUserProfile = async (profileId: string) => {
   // go ahead and delete
-  const result = await authRepository.deleteUserAccount(userId);
+  const result = await authRepository.deleteUserAccount(profileId);
   return result;
 };

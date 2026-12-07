@@ -4,19 +4,9 @@ import { followsRepository } from "./follows.repository.js";
 import type { FollowsInsert } from "@/db/schema/follows.js";
 
 export const followProfileService = async (
-  userId: string,
+  profileId: string,
   username: string,
 ) => {
-  // verify the user profile
-  const profile = await profilesRepository.getProfileByUserId(userId);
-  if (!profile) {
-    throw new AppError(404, "Profile not found.", "NotFound");
-  }
-
-  if (profile.username === username) {
-    throw new AppError(409, "You cannot follow yourself.", "Forbidden");
-  }
-
   //verify followed user profile
   const exists = await profilesRepository.getUserProfileByUsername(username);
   if (!exists) {
@@ -27,7 +17,7 @@ export const followProfileService = async (
     );
   }
 
-  const isFollowing = await followsRepository.getFollow(profile.id, exists.id);
+  const isFollowing = await followsRepository.getFollow(profileId, exists.id);
   if (!!isFollowing) {
     throw new AppError(
       409,
@@ -37,7 +27,7 @@ export const followProfileService = async (
   }
 
   const input = {
-    followerId: profile.id,
+    followerId: profileId,
     followingId: exists.id,
   } as FollowsInsert;
 
@@ -47,20 +37,9 @@ export const followProfileService = async (
 };
 
 export const unfollowProfileService = async (
-  userId: string,
+  profileId: string,
   username: string,
 ) => {
-  // verify the user profile
-  const profile = await profilesRepository.getProfileByUserId(userId);
-  if (!profile) {
-    throw new AppError(404, "Profile not found.", "NotFound");
-  }
-
-  // user cannot following him self
-  if (profile.username === username) {
-    throw new AppError(409, "You cannot unfollow yourself", "Forbidden");
-  }
-
   // username is linked to valid profile
   const exists = await profilesRepository.getUserProfileByUsername(username);
   if (!exists) {
@@ -72,11 +51,11 @@ export const unfollowProfileService = async (
   }
 
   // add follow
-  const isFollowing = await followsRepository.getFollow(profile.id, exists.id);
+  const isFollowing = await followsRepository.getFollow(profileId, exists.id);
   if (!isFollowing) {
     throw new AppError(409, "You are not following this profile", "Forbidden");
   }
 
-  const result = await followsRepository.removeFollow(profile.id, exists.id);
+  const result = await followsRepository.removeFollow(profileId, exists.id);
   return result;
 };
