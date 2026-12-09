@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-import ms, { type StringValue } from "ms";
+import type { StringValue } from "ms";
 
 dotenv.config();
 
@@ -18,6 +18,7 @@ type TCofig = {
     accessTokenTtl: StringValue;
     accessTokenName: string;
     refreshTokenName: string;
+    redisUrl: string;
   };
   isProduction: boolean;
   databaseUrl: string;
@@ -38,6 +39,7 @@ export const config: TCofig = {
     accessTokenTtl: process.env.ACCESS_TOKEN_TTL as StringValue,
     accessTokenName: process.env.ACCESS_TOKEN_NAME!,
     refreshTokenName: process.env.REFRESH_TOKEN_NAME!,
+    redisUrl: process.env.REDIS_URL!,
   },
   isProduction: process.env.NODE_ENV === "production",
   databaseUrl: process.env.DATABASE_URL || "",

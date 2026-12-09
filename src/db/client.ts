@@ -2,6 +2,7 @@ import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool, type PoolConfig } from "pg";
 
 import { relations } from "./schema/relations.js";
+import { disconnectRedis } from "@/config/redis.js";
 
 let db: NodePgDatabase<typeof relations> | null = null;
 let pool: Pool | null = null;
@@ -39,6 +40,7 @@ export const closeDb = async () => {
   }
 
   try {
+    await disconnectRedis();
     await pool.end();
   } finally {
     pool = null;
