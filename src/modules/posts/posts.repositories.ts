@@ -2,6 +2,17 @@ import { and, eq } from "drizzle-orm";
 
 import db from "@/db/data/index.js";
 import { posts, PostsUpdate, type PostsInsert } from "../../db/schema/posts.js";
+import { likes } from "../../db/schema/likes.js";
+import { client } from "@/config/redis.js";
+import { bookmarks } from "@/db/schema/bookmarks.js";
+import { comments } from "@/db/schema/comments.js";
+
+const getCacheKey = (input: string) => `post:${input}`;
+
+export async function invalidatePostCache(postId: string) {
+  await client.del(getCacheKey(postId));
+  await client.del(getCacheKey("all"));
+}
 
 export const postsRepository = {
   async createPost(input: PostsInsert) {
@@ -14,25 +25,29 @@ export const postsRepository = {
     return post;
   },
 
-  async getPostById(postId: string) {
-    const [result] = await db
-      .select({
-        id: posts.id,
-        content: posts.content,
-        imgUrl: posts.imgUrl,
-        authorId: posts.authorId,
-      })
-      .from(posts)
-      .where(eq(posts.id, postId));
-
-    return result;
-  },
-
-  async getPostByIdWithUserInfo(postId: string, authorId: string) {
+  async getPostByIdWithUserInfoFromDB(postId: string, authorId: string) {
     const postWithUserId = await db.query.posts.findFirst({
       where: {
         id: postId,
         authorId: authorId,
+      },
+      extras: {
+        likesCount: (fields, { sql }) =>
+          sql<number>`(select count(*) from ${likes} where ${likes.postId} = ${fields.id})`.mapWith(
+            Number,
+          ),
+        bookmarksCount: (fields, { sql }) =>
+          sql<number>`select count(*) from ${bookmarks} where ${bookmarks.postId} = ${fields.id}`.mapWith(
+            Number,
+          ),
+        comments: (fields, { sql }) =>
+          sql<number>`select count(*) from ${comments} where ${comments.parentId} = ${fields.id}`.mapWith(
+            Number,
+          ),
+        isLiked: (fields, { sql }) =>
+          sql<boolean>`exists (select 1 from ${likes} where ${likes.postId} = ${fields.id} and ${likes.userId} = ${fields.authorId} )`,
+        isBookmarked: (fields, { sql }) =>
+          sql<boolean>`exists (select 1 from ${bookmarks} where ${bookmarks.postId} = ${fields.id} and ${bookmarks.userId} = ${fields.authorId} )`,
       },
       with: {
         author: {
@@ -44,27 +59,32 @@ export const postsRepository = {
             username: true,
           },
         },
-        comments: {
-          with: {
-            likes: true,
-          },
-        },
-        likes: {
-          columns: {
-            userId: true,
-            postId: true,
-          },
-        },
-        bookmarks: {
-          columns: {
-            userId: true,
-            createdAt: true,
-          },
-        },
       },
     });
 
     return postWithUserId;
+  },
+
+  async getPostByIdWithUserInfo(postId: string, authorId: string) {
+    const cachedKey = getCacheKey(postId);
+    const cachedPost = await client.get(cachedKey);
+
+    if (cachedPost) {
+      console.log("CACHE_HIT: Post with user info retrieved from cache.");
+      return JSON.parse(cachedPost);
+    }
+
+    console.log(
+      "CACHE_MISS: Post with user info not found in cache. Fetching from database.",
+    );
+    const post = await this.getPostByIdWithUserInfoFromDB(postId, authorId);
+
+    if (!post) {
+      return null;
+    }
+
+    await client.setEx(cachedKey, 3600, JSON.stringify(post));
+    return post;
   },
 
   async updatePostByProfileId(
@@ -82,11 +102,33 @@ export const postsRepository = {
         authorId: posts.authorId,
       });
 
+    if (post) {
+      invalidatePostCache(postId);
+    }
+
     return post;
   },
 
-  async getAllPosts() {
+  async getAllPostsFromDB() {
     const allPosts = await db.query.posts.findMany({
+      extras: {
+        likesCount: (fields, { sql }) =>
+          sql<number>`(select count(*) from ${likes} where ${likes.postId} = ${fields.id})`.mapWith(
+            Number,
+          ),
+        bookmarksCount: (fields, { sql }) =>
+          sql<number>`select count(*) from ${bookmarks} where ${bookmarks.postId} = ${fields.id}`.mapWith(
+            Number,
+          ),
+        comments: (fields, { sql }) =>
+          sql<number>`select count(*) from ${comments} where ${comments.parentId} = ${fields.id}`.mapWith(
+            Number,
+          ),
+        isLiked: (fields, { sql }) =>
+          sql<boolean>`exists (select 1 from ${likes} where ${likes.postId} = ${fields.id} and ${likes.userId} = ${fields.authorId} )`,
+        isBookmarked: (fields, { sql }) =>
+          sql<boolean>`exists (select 1 from ${bookmarks} where ${bookmarks.postId} = ${fields.id} and ${bookmarks.userId} = ${fields.authorId} )`,
+      },
       with: {
         author: {
           columns: {
@@ -97,36 +139,32 @@ export const postsRepository = {
             username: true,
           },
         },
-        comments: {
-          with: {
-            likes: true,
-            creator: {
-              columns: {
-                id: true,
-                firstName: true,
-                lastName: true,
-                imgUrl: true,
-                username: true,
-              },
-            },
-          },
-        },
-        likes: {
-          columns: {
-            userId: true,
-            postId: true,
-          },
-        },
-        bookmarks: {
-          columns: {
-            userId: true,
-            createdAt: true,
-          },
-        },
       },
     });
 
     return allPosts;
+  },
+
+  async getAllPosts() {
+    const cachedKey = getCacheKey("all");
+    const cachedPosts = await client.get(cachedKey);
+
+    if (cachedPosts) {
+      console.log("CACHE_HIT: All posts retrieved from cache.");
+      return JSON.parse(cachedPosts);
+    }
+
+    console.log(
+      "CACHE_MISS: All posts not found in cache. Fetching from database.",
+    );
+    const posts = await this.getAllPostsFromDB();
+
+    if (!posts || posts.length === 0) {
+      return [];
+    }
+
+    await client.setEx(cachedKey, 3600, JSON.stringify(posts));
+    return posts;
   },
 
   async deletePost(postId: string, creatorId: string) {
@@ -134,6 +172,10 @@ export const postsRepository = {
       .delete(posts)
       .where(and(eq(posts.id, postId), eq(posts.authorId, creatorId)))
       .returning();
+
+    if (post) {
+      invalidatePostCache(postId);
+    }
 
     return post;
   },

@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { matchedData, validationResult } from "express-validator";
-import { JwtPayload } from "jsonwebtoken";
+import type { JwtPayload } from "jsonwebtoken";
 
 import { AppError } from "@/utils/app.error.js";
 import { verifyAccessToken } from "@/utils/jwt.js";

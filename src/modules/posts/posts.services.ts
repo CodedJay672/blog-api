@@ -1,4 +1,4 @@
-import type { PostsInsert } from "@/db/schema/posts.js";
+import type { PostsInsert, PostsSelect } from "@/db/schema/posts.js";
 import { postsRepository } from "./posts.repositories.js";
 import { AppError } from "@/utils/app.error.js";
 import { profilesRepository } from "../profiles/profiles.repositories.js";
@@ -51,7 +51,10 @@ export const updatePostService = async (
   },
 ) => {
   // get the post
-  const oldPost = await postsRepository.getPostById(data.id);
+  const oldPost = await postsRepository.getPostByIdWithUserInfo(
+    data.id,
+    profileId,
+  );
   if (!oldPost) {
     throw new AppError(404, "Post not found.", "NotFound");
   }
@@ -78,14 +81,14 @@ export const updatePostService = async (
 
 export const deletePostService = async (profileId: string, postId: string) => {
   // get the post
-  const post = await postsRepository.getPostById(postId);
+  const post = await postsRepository.getPostByIdWithUserInfo(postId, profileId);
   if (!post) {
     throw new AppError(404, "Post not found.", "NotFound");
   }
 
   // logged in user must be the creator
   const creatorId = post.authorId;
-    if (profileId !== creatorId) {
+  if (profileId !== creatorId) {
     throw new AppError(
       401,
       "You cannot delete this post",

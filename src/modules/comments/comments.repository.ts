@@ -6,10 +6,15 @@ import {
   CommentsInsert,
   CommentsUpdate,
 } from "@/db/schema/comments.js";
+import { invalidatePostCache } from "../posts/posts.repositories.js";
 
 export const commentsRepository = {
   async createComment(data: CommentsInsert) {
     const [result] = await db.insert(comments).values(data).returning();
+
+    if (result && result.parentId) {
+      invalidatePostCache(result.parentId);
+    }
 
     return result;
   },
@@ -50,6 +55,10 @@ export const commentsRepository = {
       .where(and(eq(comments.id, commentId), eq(comments.author, commenterId)))
       .returning();
 
+    if (result && result.parentId) {
+      invalidatePostCache(result.parentId);
+    }
+
     return result;
   },
 
@@ -58,6 +67,10 @@ export const commentsRepository = {
       .delete(comments)
       .where(and(eq(comments.id, commentId), eq(comments.author, commenterId)))
       .returning();
+
+    if (result && result.parentId) {
+      invalidatePostCache(result.parentId);
+    }
 
     return { isDeleted: !!result };
   },

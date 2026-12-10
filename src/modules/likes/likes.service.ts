@@ -1,7 +1,9 @@
 import { AppError } from "@/utils/app.error.js";
-import { postsRepository } from "../posts/posts.repositories.js";
+import {
+  invalidatePostCache,
+  postsRepository,
+} from "../posts/posts.repositories.js";
 import { likesRepository } from "./likes.repository.js";
-import { profilesRepository } from "../profiles/profiles.repositories.js";
 
 export const addLikeService = async (
   postId: string,
@@ -19,6 +21,10 @@ export const addLikeService = async (
 
   // like the post
   const isLiked = await likesRepository.addLike(postId, creatorId);
+  if (isLiked) {
+    await invalidatePostCache(postId);
+  }
+
   return { isLiked: !!isLiked };
 };
 
@@ -33,5 +39,9 @@ export const removeLikeService = async (
   }
 
   const result = await likesRepository.removeLike(postId, profileId);
+  if (result) {
+    await invalidatePostCache(postId);
+  }
+
   return { isUnliked: !!result };
 };
