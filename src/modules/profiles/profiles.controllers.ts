@@ -35,7 +35,7 @@ export const updateProfileController = async (req: Request, res: Response) => {
   });
 
   if (!req.profile) {
-    return res.status(404).json({ error: "Profile not found." });
+    return res.status(401).send({ error: "Unauthorized profile request." });
   }
   const { id } = req.profile;
 

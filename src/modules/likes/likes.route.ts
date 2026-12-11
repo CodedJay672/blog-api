@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { header, param, query } from "express-validator";
+import { header, param } from "express-validator";
 
 import {
   likePostController,
@@ -19,12 +19,6 @@ router.post(
     .withMessage("Post Id is missing.")
     .isUUID()
     .withMessage("Invalid post Id"),
-  query("authorId")
-    .trim()
-    .notEmpty()
-    .withMessage("AuthorId is missing")
-    .isUUID()
-    .withMessage("Invalid author Id"),
   authMiddleware,
   profileMiddleware,
   likePostController,
@@ -37,12 +31,6 @@ router.delete(
     .withMessage("Post id is required.")
     .isUUID()
     .withMessage("Invalid post Id"),
-  query("authorId")
-    .trim()
-    .notEmpty()
-    .withMessage("Author Id is missing.")
-    .isUUID()
-    .withMessage("Invalid author Id"),
   header("Authorization").notEmpty().withMessage("Missing bearer token"),
   authMiddleware,
   profileMiddleware,

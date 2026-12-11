@@ -15,7 +15,10 @@ export const posts = pgTable(
       .defaultNow()
       .$onUpdateFn(() => new Date()),
   },
-  (table) => [index("posts_author_id_idx").on(table.authorId.desc())],
+  (table) => [
+    index("posts_author_id_idx").on(table.authorId.desc()),
+    index("posts_id_idx").on(table.id),
+  ],
 );
 
 export type PostsSelect = typeof posts.$inferSelect;

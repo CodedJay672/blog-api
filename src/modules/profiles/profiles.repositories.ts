@@ -8,8 +8,13 @@ import {
 } from "@/db/schema/profiles.js";
 import { users } from "@/db/schema/users.js";
 import { client } from "@/config/redis.js";
+import { TProfileWithUser } from "@/@types/express/index.js";
 
 const getCacheKey = (input: string) => `profile:${input}`;
+
+export const invalidateProfileCache = async (input: string) => {
+  await client.del(getCacheKey(input));
+};
 
 export const profilesRepository = {
   async createProfile(input: ProfilesInsert) {
@@ -30,6 +35,7 @@ export const profilesRepository = {
         firstName: true,
         lastName: true,
         username: true,
+        userId: true,
       },
       where: {
         userId: input,
@@ -56,7 +62,9 @@ export const profilesRepository = {
     return profileWithUser;
   },
 
-  async selectProfileWithUserInfo(input: string) {
+  async selectProfileWithUserInfo(
+    input: string,
+  ): Promise<TProfileWithUser | null> {
     const cacheKey = getCacheKey(input);
     const cachedProfile = await client.get(cacheKey);
 
@@ -79,43 +87,6 @@ export const profilesRepository = {
 
     console.log("CACHE_MISS: Fetching profile from database.");
     return profileWithUser;
-  },
-
-  async getProfileByUserIdFromDB(userId: string) {
-    const [profile] = await db
-      .select({
-        id: profiles.id,
-        username: profiles.username,
-      })
-      .from(profiles)
-      .where(eq(profiles.userId, userId));
-
-    return profile;
-  },
-
-  async getProfileByUserId(userId: string) {
-    const cacheKey = getCacheKey(userId);
-    const cachedProfile = await client.get(cacheKey);
-
-    // if profile is found in cache, return it
-    if (cachedProfile) {
-      console.log("CACHE_HIT: Returning profile from cache.");
-      return JSON.parse(cachedProfile);
-    }
-
-    // else, fetch the profile from the database
-    const profile = await this.getProfileByUserIdFromDB(userId);
-
-    // if profile is not found return null
-    if (!profile) {
-      return null;
-    }
-
-    // store the profile in cache for future requests
-    await client.setEx(cacheKey, 3600, JSON.stringify(profile));
-
-    console.log("CACHE_MISS: Fetching profile from database.");
-    return profile;
   },
 
   async getUserProfileByUsernameFromDB(username: string) {
@@ -174,8 +145,6 @@ export const profilesRepository = {
   },
 
   async updateProfile(profileId: string, input: ProfilesUpdate) {
-    const cacheKey = getCacheKey(profileId);
-
     const [profile] = await db
       .update(profiles)
       .set(input)
@@ -190,16 +159,14 @@ export const profilesRepository = {
 
     // on successful update, delete the cache for this profile
     if (profile && profile.username && profile.userId) {
-      await client.del(cacheKey);
-      await client.del(getCacheKey(profile.username));
-      await client.del(getCacheKey(profile.userId));
+      await invalidateProfileCache(profile.id);
+      await invalidateProfileCache(profile.userId);
+      await invalidateProfileCache(profile.username);
     }
     return profile;
   },
 
   async deleteProfile(profileId: string) {
-    const cacheKey = getCacheKey(profileId);
-
     const profile = await db.transaction(async (tx) => {
       const [deletedProfile] = await tx
         .delete(profiles)
@@ -207,6 +174,7 @@ export const profilesRepository = {
         .returning({
           id: profiles.id,
           userId: profiles.userId,
+          username: profiles.username,
         });
 
       if (!deletedProfile || !deletedProfile.userId) return null;
@@ -216,12 +184,18 @@ export const profilesRepository = {
         .where(eq(users.id, deletedProfile.userId))
         .returning({ id: users.id, email: users.email });
 
-      return deletedUser;
+      return {
+        userId: deletedUser.id,
+        profileId: deletedProfile.id,
+        username: deletedProfile.username,
+      };
     });
 
     // on successful deletion, delete the cache for this profile
     if (profile) {
-      await client.del(cacheKey);
+      await invalidateProfileCache(profile.profileId);
+      await invalidateProfileCache(profile.userId);
+      profile.username && (await invalidateProfileCache(profile.username));
     }
 
     return profile;

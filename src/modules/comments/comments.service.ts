@@ -9,7 +9,10 @@ export const createCommentService = async (
   comment: { content: string; imgUrl: string },
 ) => {
   // check parent post
-  const parentPost = await postsRepository.getPostById(postId);
+  const parentPost = await postsRepository.getPostByIdWithUserInfo(
+    postId,
+    profileId,
+  );
   if (!parentPost) {
     throw new AppError(404, "Post not found.", "NotFound");
   }

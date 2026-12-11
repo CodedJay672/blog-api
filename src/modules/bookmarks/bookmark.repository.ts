@@ -1,20 +1,29 @@
+import { and, eq } from "drizzle-orm";
+
 import db from "@/db/data/index.js";
 import { bookmarks, type BookmarksInsert } from "@/db/schema/bookmarks.js";
-import { and, eq } from "drizzle-orm";
 import { invalidatePostCache } from "../posts/posts.repositories.js";
+import { invalidateProfileCache } from "../profiles/profiles.repositories.js";
 
 export const bookmarksRepository = {
-  async createBookmark(input: BookmarksInsert) {
+  async createBookmark(userId: string | null, input: BookmarksInsert) {
     const [result] = await db.insert(bookmarks).values(input).returning();
 
     if (result) {
-      invalidatePostCache(result.postId);
+      await invalidatePostCache(result.postId);
+      if (userId) {
+        await invalidateProfileCache(userId);
+      }
     }
 
     return result;
   },
 
-  async removeBookmark(creatorId: string, postId: string) {
+  async removeBookmark(
+    userId: string | null,
+    creatorId: string,
+    postId: string,
+  ) {
     const [result] = await db
       .delete(bookmarks)
       .where(and(eq(bookmarks.userId, creatorId), eq(bookmarks.postId, postId)))
@@ -22,7 +31,10 @@ export const bookmarksRepository = {
 
     if (result) {
       console.log("Invalidating the cache.");
-      invalidatePostCache(result.postId);
+      await invalidatePostCache(result.postId);
+      if (userId) {
+        await invalidateProfileCache(userId);
+      }
     }
 
     return result;

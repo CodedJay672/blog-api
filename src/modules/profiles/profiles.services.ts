@@ -14,7 +14,9 @@ export const createProfileService = async (
   }
 
   // check if user already has a profile
-  const userProfile = await profilesRepository.getProfileByUserId(user.id);
+  const userProfile = await profilesRepository.selectProfileWithUserInfo(
+    user.id,
+  );
   if (userProfile) {
     throw new AppError(409, "User already has a profile", "Conflict");
   }

@@ -22,8 +22,8 @@ export const authMiddleware = async (
     locations: ["headers"],
   });
 
-  const token = data.authorization.split(" ")[1];
-  if (!token) {
+  const [scheme, token] = data.authorization.split(" ");
+  if (scheme !== "Bearer" || !token) {
     throw new AppError(401, "Missing bearer token", "AuthorizationError");
   }
 

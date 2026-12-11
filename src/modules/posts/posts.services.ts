@@ -1,4 +1,4 @@
-import type { PostsInsert, PostsSelect } from "@/db/schema/posts.js";
+import type { PostsInsert } from "@/db/schema/posts.js";
 import { postsRepository } from "./posts.repositories.js";
 import { AppError } from "@/utils/app.error.js";
 import { profilesRepository } from "../profiles/profiles.repositories.js";
@@ -24,8 +24,8 @@ export const createPostsServices = async (
   return upload;
 };
 
-export const getPostsServices = async () => {
-  const posts = await postsRepository.getAllPosts();
+export const getPostsServices = async (profileId: string) => {
+  const posts = await postsRepository.getAllPosts(profileId);
   if (!posts || posts.length === 0) {
     return [];
   }

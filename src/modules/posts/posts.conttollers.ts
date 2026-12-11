@@ -32,10 +32,17 @@ export const createPostsController = async (req: Request, res: Response) => {
   res.status(201).json(result);
 };
 
-export const getAllPostsController = async (_req: Request, res: Response) => {
+export const getAllPostsController = async (req: Request, res: Response) => {
   const { getPostsServices } = await import("./posts.services.js");
 
-  const posts = await getPostsServices();
+  const profileInfo = req.profile;
+  if (!profileInfo) {
+    return res
+      .status(401)
+      .send({ error: "User profile information is missing." });
+  }
+
+  const posts = await getPostsServices(profileInfo.id);
   res.status(200).json(posts);
 };
 
@@ -49,11 +56,16 @@ export const getPostByIdController = async (req: Request, res: Response) => {
   }
 
   // get request data
-  const data = matchedData<{ id: string; authorId: string }>(req, {
-    locations: ["params", "query"],
+  const { id: postId } = matchedData<{ id: string }>(req, {
+    locations: ["params"],
   });
+  if (!req.profile) {
+    return res.status(401).send({ error: "Unauthorized acces." });
+  }
 
-  const post = await getPostByIdService(data.id, data.authorId);
+  const { id } = req.profile;
+
+  const post = await getPostByIdService(postId, id);
   res.status(200).json(post);
 };
 

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { body, header, param, query } from "express-validator";
+import { body, header, param } from "express-validator";
 
 import {
   createPostsController,
@@ -26,7 +26,13 @@ router.post(
   profileMiddleware,
   createPostsController,
 );
-router.get("/", getAllPostsController);
+router.get(
+  "/",
+  header("Authorization").notEmpty().withMessage("Authorization not allowed."),
+  authMiddleware,
+  profileMiddleware,
+  getAllPostsController,
+);
 router.get(
   "/:id",
   param("id")
@@ -35,12 +41,9 @@ router.get(
     .withMessage("Post Id is required.")
     .isUUID()
     .withMessage("Invalid post Id"),
-  query("authorId")
-    .trim()
-    .notEmpty()
-    .withMessage("Post author id is required.")
-    .isUUID()
-    .withMessage("Invalid post author id."),
+  header("Authorization").notEmpty().withMessage("Authorization not allowed."),
+  authMiddleware,
+  profileMiddleware,
   getPostByIdController,
 );
 router.put(

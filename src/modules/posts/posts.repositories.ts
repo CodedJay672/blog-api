@@ -6,6 +6,7 @@ import { likes } from "../../db/schema/likes.js";
 import { client } from "@/config/redis.js";
 import { bookmarks } from "@/db/schema/bookmarks.js";
 import { comments } from "@/db/schema/comments.js";
+import { TPost } from "@/@types/express/index.js";
 
 const getCacheKey = (input: string) => `post:${input}`;
 
@@ -25,11 +26,10 @@ export const postsRepository = {
     return post;
   },
 
-  async getPostByIdWithUserInfoFromDB(postId: string, authorId: string) {
+  async getPostByIdWithUserInfoFromDB(postId: string, profileId: string) {
     const postWithUserId = await db.query.posts.findFirst({
       where: {
         id: postId,
-        authorId: authorId,
       },
       extras: {
         likesCount: (fields, { sql }) =>
@@ -45,9 +45,9 @@ export const postsRepository = {
             Number,
           ),
         isLiked: (fields, { sql }) =>
-          sql<boolean>`exists (select 1 from ${likes} where ${likes.postId} = ${fields.id} and ${likes.userId} = ${fields.authorId} )`,
+          sql<boolean>`exists (select 1 from ${likes} where ${likes.postId} = ${fields.id} and ${likes.userId} = ${profileId} )`,
         isBookmarked: (fields, { sql }) =>
-          sql<boolean>`exists (select 1 from ${bookmarks} where ${bookmarks.postId} = ${fields.id} and ${bookmarks.userId} = ${fields.authorId} )`,
+          sql<boolean>`exists (select 1 from ${bookmarks} where ${bookmarks.postId} = ${fields.id} and ${bookmarks.userId} = ${profileId} )`,
       },
       with: {
         author: {
@@ -57,6 +57,7 @@ export const postsRepository = {
             lastName: true,
             imgUrl: true,
             username: true,
+            userId: true,
           },
         },
       },
@@ -65,7 +66,10 @@ export const postsRepository = {
     return postWithUserId;
   },
 
-  async getPostByIdWithUserInfo(postId: string, authorId: string) {
+  async getPostByIdWithUserInfo(
+    postId: string,
+    profileId: string,
+  ): Promise<TPost | null> {
     const cachedKey = getCacheKey(postId);
     const cachedPost = await client.get(cachedKey);
 
@@ -77,7 +81,7 @@ export const postsRepository = {
     console.log(
       "CACHE_MISS: Post with user info not found in cache. Fetching from database.",
     );
-    const post = await this.getPostByIdWithUserInfoFromDB(postId, authorId);
+    const post = await this.getPostByIdWithUserInfoFromDB(postId, profileId);
 
     if (!post) {
       return null;
@@ -109,7 +113,7 @@ export const postsRepository = {
     return post;
   },
 
-  async getAllPostsFromDB() {
+  async getAllPostsFromDB(profileId: string) {
     const allPosts = await db.query.posts.findMany({
       extras: {
         likesCount: (fields, { sql }) =>
@@ -125,9 +129,9 @@ export const postsRepository = {
             Number,
           ),
         isLiked: (fields, { sql }) =>
-          sql<boolean>`exists (select 1 from ${likes} where ${likes.postId} = ${fields.id} and ${likes.userId} = ${fields.authorId} )`,
+          sql<boolean>`exists (select 1 from ${likes} where ${likes.postId} = ${fields.id} and ${likes.userId} = ${profileId} )`,
         isBookmarked: (fields, { sql }) =>
-          sql<boolean>`exists (select 1 from ${bookmarks} where ${bookmarks.postId} = ${fields.id} and ${bookmarks.userId} = ${fields.authorId} )`,
+          sql<boolean>`exists (select 1 from ${bookmarks} where ${bookmarks.postId} = ${fields.id} and ${bookmarks.userId} = ${profileId} )`,
       },
       with: {
         author: {
@@ -145,7 +149,7 @@ export const postsRepository = {
     return allPosts;
   },
 
-  async getAllPosts() {
+  async getAllPosts(profileId: string) {
     const cachedKey = getCacheKey("all");
     const cachedPosts = await client.get(cachedKey);
 
@@ -157,7 +161,7 @@ export const postsRepository = {
     console.log(
       "CACHE_MISS: All posts not found in cache. Fetching from database.",
     );
-    const posts = await this.getAllPostsFromDB();
+    const posts = await this.getAllPostsFromDB(profileId);
 
     if (!posts || posts.length === 0) {
       return [];
