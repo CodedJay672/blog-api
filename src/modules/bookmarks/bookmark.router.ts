@@ -4,6 +4,8 @@ import { header, param } from "express-validator";
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import {
   createBookmarksController,
+  getAllProfileBookmarksController,
+  getBookmarkByIdControler,
   removeBookmarkController,
 } from "./bookmark.controller.js";
 import { profileMiddleware } from "../middleware/profile.middleware.js";
@@ -36,6 +38,25 @@ router.delete(
   authMiddleware,
   profileMiddleware,
   removeBookmarkController,
+);
+
+router.get(
+  "/:postId/",
+  param("postId").exists().isUUID().withMessage("Invalid post id."),
+  header("Authorization")
+    .notEmpty()
+    .withMessage("Invalid authorization token."),
+  authMiddleware,
+  profileMiddleware,
+  getBookmarkByIdControler,
+);
+
+router.get(
+  "/me",
+  header("Authorization").notEmpty().withMessage("Invalid authorization token"),
+  authMiddleware,
+  profileMiddleware,
+  getAllProfileBookmarksController,
 );
 
 export default router;

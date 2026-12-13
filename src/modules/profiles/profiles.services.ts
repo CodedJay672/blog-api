@@ -67,8 +67,8 @@ export const getUserProfileByusernameService = async (username: string) => {
   return profile;
 };
 
-export const deleteUserProfile = async (profileId: string) => {
+export const deleteUserProfile = async (userId: string) => {
   // go ahead and delete
-  const result = await authRepository.deleteUserAccount(profileId);
+  const result = await authRepository.deleteUserAccount(userId);
   return result;
 };

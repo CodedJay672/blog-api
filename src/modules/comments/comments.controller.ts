@@ -99,3 +99,29 @@ export const getCommentController = async (req: Request, res: Response) => {
   const result = await getCommentService(commentId);
   res.status(200).json(result);
 };
+
+export const getPostCommentsController = async (
+  req: Request,
+  res: Response,
+) => {
+  const { getPostCommentsService } = await import("./comments.service.js");
+
+  // validate postId
+  const validate = validationResult(req);
+  if (!validate.isEmpty()) {
+    return res.status(400).send({ error: validate.array() });
+  }
+
+  const { postId } = matchedData<{ postId: string }>(req, {
+    locations: ["params"],
+  });
+
+  if (!req.profile) {
+    return res.status(401).send({ error: "Authorization Error" });
+  }
+
+  const { id } = req.profile;
+
+  const result = await getPostCommentsService(postId, id);
+  return result;
+};

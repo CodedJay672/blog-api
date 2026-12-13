@@ -25,13 +25,10 @@ export const createBookmarkService = async (
   }
 
   // add the user bookmarks
-  const result = await bookmarksRepository.createBookmark(
-    postExists.author?.userId,
-    {
-      userId: profileId,
-      postId,
-    },
-  );
+  const result = await bookmarksRepository.createBookmark({
+    userId: profileId,
+    postId,
+  });
   if (!result) {
     throw new AppError(500, "Failed to create bookmark", "ServerError");
   }
@@ -62,14 +59,34 @@ export const removeBookmarkService = async (
   }
 
   // remove from bookmarks
-  const result = await bookmarksRepository.removeBookmark(
-    postExists.author.userId,
-    profileId,
-    postId,
-  );
+  const result = await bookmarksRepository.removeBookmark(profileId, postId);
   if (!result) {
     throw new AppError(500, "Bookmark removal failed.", "ServerError");
   }
 
+  return result;
+};
+
+export const getBookmarkByIdService = async (
+  postId: string,
+  profileId: string,
+) => {
+  // verify post
+  const post = await postsRepository.getPostByIdWithUserInfo(postId, profileId);
+  if (!post || !post.author) {
+    throw new AppError(404, "Could not get post details.", "NotFound");
+  }
+
+  // get the bookmark
+  const result = await bookmarksRepository.getBookmarkById(postId, profileId);
+  if (!result) {
+    throw new AppError(500, "Failed to get bookmark info");
+  }
+
+  return result;
+};
+
+export const getAllProfileBookmarksService = async (profileId: string) => {
+  const result = await bookmarksRepository.getAllBookmarks(profileId);
   return result;
 };

@@ -6,11 +6,20 @@ import {
   deleteCommentController,
   getCommentController,
   updateCommentController,
+  getPostCommentsController,
 } from "./comments.controller.js";
 import { profileMiddleware } from "../middleware/profile.middleware.js";
 
 const router = Router();
 
+router.get(
+  "/:postId/all",
+  header("Authorization").notEmpty().withMessage("Unauthorized request user."),
+  param("postId").exists().isUUID().withMessage("Invalid post Id"),
+  authMiddleware,
+  profileMiddleware,
+  getPostCommentsController,
+);
 router.get(
   "/:commentId/info",
   param("commentId")
@@ -19,6 +28,9 @@ router.get(
     .withMessage("Comment Id is required.")
     .isUUID()
     .withMessage("Invalid comment id."),
+  header("Authorization").notEmpty().withMessage("Unauthorized user request."),
+  authMiddleware,
+  profileMiddleware,
   getCommentController,
 );
 router.post(

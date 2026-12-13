@@ -102,11 +102,7 @@ export const deleteUserProfileController = async (
   res: Response,
 ) => {
   const { deleteUserProfile } = await import("./profiles.services.js");
-
-  if (!req.profile) {
-    return res.status(401).json({ error: "Unauthorized. Token is missing." });
-  }
-  const { id } = req.profile;
+  const { id } = req.user;
 
   await deleteUserProfile(id);
   res.status(204).end();

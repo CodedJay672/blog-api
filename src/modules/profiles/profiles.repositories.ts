@@ -9,6 +9,8 @@ import {
 import { users } from "@/db/schema/users.js";
 import { client } from "@/config/redis.js";
 import { TProfileWithUser } from "@/@types/express/index.js";
+import { posts } from "@/db/schema/posts.js";
+import { follows } from "@/db/schema/follows.js";
 
 const getCacheKey = (input: string) => `profile:${input}`;
 
@@ -35,10 +37,23 @@ export const profilesRepository = {
         firstName: true,
         lastName: true,
         username: true,
-        userId: true,
       },
       where: {
         userId: input,
+      },
+      extras: {
+        posts: (tab, { sql }) =>
+          sql<number>`(select count(*) from ${posts} where ${tab.userId} = ${posts.authorId})`.mapWith(
+            Number,
+          ),
+        following: (tab, { sql }) =>
+          sql<number>`(select count(*) from ${follows}) where ${tab.userId} = ${follows.followerId}`.mapWith(
+            Number,
+          ),
+        followers: (tab, { sql }) =>
+          sql<number>`(select count(*) from ${follows} where ${tab.userId} = ${follows.followingId})`.mapWith(
+            Number,
+          ),
       },
       with: {
         user: {
@@ -48,14 +63,6 @@ export const profilesRepository = {
             isVerified: true,
           },
         },
-        saved: {
-          limit: 20,
-        },
-        posts: {
-          limit: 20,
-        },
-        followers: true,
-        following: true,
       },
     });
 
@@ -100,6 +107,20 @@ export const profilesRepository = {
       where: {
         username,
       },
+      extras: {
+        posts: (tab, { sql }) =>
+          sql<number>`(select count(*) from ${posts} where ${tab.userId} = ${posts.authorId})`.mapWith(
+            Number,
+          ),
+        following: (tab, { sql }) =>
+          sql<number>`(select count(*) from ${follows}) where ${tab.userId} = ${follows.followerId}`.mapWith(
+            Number,
+          ),
+        followers: (tab, { sql }) =>
+          sql<number>`(select count(*) from ${follows} where ${tab.userId} = ${follows.followingId})`.mapWith(
+            Number,
+          ),
+      },
       with: {
         user: {
           columns: {
@@ -108,19 +129,16 @@ export const profilesRepository = {
             isVerified: true,
           },
         },
-        posts: {
-          limit: 20,
-        },
-        followers: true,
-        following: true,
       },
     });
 
     return profileWithUser;
   },
 
-  async getUserProfileByUsername(username: string) {
-    const cacheKey = getCacheKey(username);
+  async getUserProfileByUsername(
+    username: string,
+  ): Promise<TProfileWithUser | null> {
+    const cacheKey = getCacheKey(`username:${username}`);
     const cachedProfile = await client.get(cacheKey);
 
     // if profile is found in cache, return it.
@@ -159,9 +177,8 @@ export const profilesRepository = {
 
     // on successful update, delete the cache for this profile
     if (profile && profile.username && profile.userId) {
-      await invalidateProfileCache(profile.id);
       await invalidateProfileCache(profile.userId);
-      await invalidateProfileCache(profile.username);
+      await invalidateProfileCache(`username:${profile.username}`)
     }
     return profile;
   },
@@ -193,9 +210,7 @@ export const profilesRepository = {
 
     // on successful deletion, delete the cache for this profile
     if (profile) {
-      await invalidateProfileCache(profile.profileId);
       await invalidateProfileCache(profile.userId);
-      profile.username && (await invalidateProfileCache(profile.username));
     }
 
     return profile;

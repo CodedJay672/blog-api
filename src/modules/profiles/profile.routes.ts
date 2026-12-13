@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { body, header, param, query } from "express-validator";
+import { body, header, param } from "express-validator";
 
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import {
@@ -63,7 +63,6 @@ router.delete(
     .notEmpty()
     .withMessage("Unauthorized. Token is missing"),
   authMiddleware,
-  profileMiddleware,
   deleteUserProfileController,
 );
 

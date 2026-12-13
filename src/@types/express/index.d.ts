@@ -44,36 +44,45 @@ export type TProfileWithUser = {
   firstName: string;
   lastName: string;
   username: string | null;
-  userId: string | null;
-  posts: {
-    id: string;
-    content: string;
-    imgUrl: string | null;
-    createdAt: Date | null;
-    updatedAt: Date | null;
-    authorId: string;
-  }[];
+  following: number;
+  followers: number;
+  posts: number;
   user: {
     id: string;
     email: string;
     isVerified: boolean | null;
   } | null;
-  following: {
-    createdAt: Date;
-    updatedAt: Date;
-    followerId: string | null;
-    followingId: string | null;
-  }[];
-  followers: {
-    createdAt: Date;
-    updatedAt: Date;
-    followerId: string | null;
-    followingId: string | null;
-  }[];
-  saved: {
+};
+
+export type TComment = {
+  id: string;
+  content: string;
+  imgUrl: string | null;
+  createdAt: Date | null;
+  likes: number;
+  creator: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    imgUrl: string | null;
+    username: string | null;
+  } | null;
+};
+
+export type TBookmark = {
+  createdAt: Date | null;
+  postId: string;
+  posts: {
+    id: string;
+    content: string;
+    imgUrl: string | null;
     createdAt: Date | null;
-    updatedAt: Date | null;
-    userId: string;
-    postId: string;
-  }[];
+  } | null;
+  users: {
+    id: string;
+    imgUrl: string | null;
+    firstName: string;
+    lastName: string;
+    username: string | null;
+  } | null;
 };

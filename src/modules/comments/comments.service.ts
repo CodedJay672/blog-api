@@ -38,7 +38,7 @@ export const updateCommentService = async (
     throw new AppError(404, "Comment does not exist", "NotFound");
   }
 
-  if (comment.author !== profileId) {
+  if (comment.creator?.id !== profileId) {
     throw new AppError(403, "You cannot update this comment", "Forbidden");
   }
 
@@ -65,7 +65,7 @@ export const deleteCommentService = async (
   }
 
   // confirm author
-  if (comment.author !== profileId) {
+  if (comment.creator?.id !== profileId) {
     throw new AppError(403, "You cannot delete this comment", "Conflict");
   }
 
@@ -80,5 +80,19 @@ export const getCommentService = async (commentId: string) => {
     throw new AppError(404, "Comment not found.", "NotFound");
   }
 
+  return result;
+};
+
+export const getPostCommentsService = async (
+  postId: string,
+  profileId: string,
+) => {
+  // validate the post
+  const post = await postsRepository.getPostByIdWithUserInfo(postId, profileId);
+  if (!post) {
+    throw new AppError(404, "The post was not found.", "NotFound.");
+  }
+
+  const result = await commentsRepository.getPostComments(postId);
   return result;
 };
