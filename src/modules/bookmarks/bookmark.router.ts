@@ -12,6 +12,14 @@ import { profileMiddleware } from "../middleware/profile.middleware.js";
 
 const router = Router();
 
+router.get(
+  "/",
+  header("Authorization").notEmpty().withMessage("Invalid authorization token"),
+  authMiddleware,
+  profileMiddleware,
+  getAllProfileBookmarksController,
+);
+
 router.post(
   "/:postId/add",
   param("postId")
@@ -41,7 +49,7 @@ router.delete(
 );
 
 router.get(
-  "/:postId/",
+  "/:postId",
   param("postId").exists().isUUID().withMessage("Invalid post id."),
   header("Authorization")
     .notEmpty()
@@ -49,14 +57,6 @@ router.get(
   authMiddleware,
   profileMiddleware,
   getBookmarkByIdControler,
-);
-
-router.get(
-  "/me",
-  header("Authorization").notEmpty().withMessage("Invalid authorization token"),
-  authMiddleware,
-  profileMiddleware,
-  getAllProfileBookmarksController,
 );
 
 export default router;

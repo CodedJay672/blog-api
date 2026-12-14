@@ -43,15 +43,15 @@ export const profilesRepository = {
       },
       extras: {
         posts: (tab, { sql }) =>
-          sql<number>`(select count(*) from ${posts} where ${tab.userId} = ${posts.authorId})`.mapWith(
+          sql<number>`(select count(*) from ${posts} where ${tab.id} = ${posts.authorId})`.mapWith(
             Number,
           ),
         following: (tab, { sql }) =>
-          sql<number>`(select count(*) from ${follows}) where ${tab.userId} = ${follows.followerId}`.mapWith(
+          sql<number>`(select count(*) from ${follows} where ${tab.userId} = ${follows.followerId})`.mapWith(
             Number,
           ),
         followers: (tab, { sql }) =>
-          sql<number>`(select count(*) from ${follows} where ${tab.userId} = ${follows.followingId})`.mapWith(
+          sql<number>`(select count(*) from ${follows} where ${tab.id} = ${follows.followingId})`.mapWith(
             Number,
           ),
       },
@@ -109,15 +109,15 @@ export const profilesRepository = {
       },
       extras: {
         posts: (tab, { sql }) =>
-          sql<number>`(select count(*) from ${posts} where ${tab.userId} = ${posts.authorId})`.mapWith(
+          sql<number>`(select count(*) from ${posts} where ${tab.id} = ${posts.authorId})`.mapWith(
             Number,
           ),
         following: (tab, { sql }) =>
-          sql<number>`(select count(*) from ${follows}) where ${tab.userId} = ${follows.followerId}`.mapWith(
+          sql<number>`(select count(*) from ${follows}) where ${tab.id} = ${follows.followerId}`.mapWith(
             Number,
           ),
         followers: (tab, { sql }) =>
-          sql<number>`(select count(*) from ${follows} where ${tab.userId} = ${follows.followingId})`.mapWith(
+          sql<number>`(select count(*) from ${follows} where ${tab.id} = ${follows.followingId})`.mapWith(
             Number,
           ),
       },
@@ -178,7 +178,7 @@ export const profilesRepository = {
     // on successful update, delete the cache for this profile
     if (profile && profile.username && profile.userId) {
       await invalidateProfileCache(profile.userId);
-      await invalidateProfileCache(`username:${profile.username}`)
+      await invalidateProfileCache(`username:${profile.username}`);
     }
     return profile;
   },

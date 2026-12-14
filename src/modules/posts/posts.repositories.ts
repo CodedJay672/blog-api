@@ -177,10 +177,6 @@ export const postsRepository = {
       .where(and(eq(posts.id, postId), eq(posts.authorId, creatorId)))
       .returning();
 
-    if (post) {
-      invalidatePostCache(postId);
-    }
-
     return post;
   },
 };

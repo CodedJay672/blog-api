@@ -87,5 +87,5 @@ export const getAllProfileBookmarksController = async (
   const { id } = req.profile;
 
   const result = await getAllProfileBookmarksService(id);
-  return result;
+  res.status(200).json(result);
 };

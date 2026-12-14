@@ -9,7 +9,6 @@ declare global {
       profile?: {
         id: string;
         username: string | null;
-        userId: string | null;
       };
     }
   }
@@ -60,6 +59,8 @@ export type TComment = {
   imgUrl: string | null;
   createdAt: Date | null;
   likes: number;
+  isLiked: boolean;
+  parentId: string | null;
   creator: {
     id: string;
     firstName: string;

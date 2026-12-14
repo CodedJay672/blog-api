@@ -96,7 +96,12 @@ export const getCommentController = async (req: Request, res: Response) => {
   const { commentId } = matchedData<{ commentId: string }>(req, {
     locations: ["params"],
   });
-  const result = await getCommentService(commentId);
+  if (!req.profile) {
+    return res.status(401).send({ error: "Unauthorized profile request." });
+  }
+  const { id } = req.profile;
+
+  const result = await getCommentService(commentId, id);
   res.status(200).json(result);
 };
 
@@ -123,5 +128,5 @@ export const getPostCommentsController = async (
   const { id } = req.profile;
 
   const result = await getPostCommentsService(postId, id);
-  return result;
+  res.status(200).json(result);
 };

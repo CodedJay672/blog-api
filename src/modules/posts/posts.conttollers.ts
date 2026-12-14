@@ -1,5 +1,7 @@
 import { matchedData, validationResult } from "express-validator";
 import type { Request, Response } from "express";
+import { invalidatePostCache } from "./posts.repositories.js";
+import { invalidateProfileCache } from "../profiles/profiles.repositories.js";
 
 export const createPostsController = async (req: Request, res: Response) => {
   const { createPostsServices } = await import("./posts.services.js");
@@ -29,6 +31,9 @@ export const createPostsController = async (req: Request, res: Response) => {
     ...data,
     authorId: "",
   });
+
+  await invalidatePostCache(result.id);
+  await invalidateProfileCache(req.user.id);
   res.status(201).json(result);
 };
 
@@ -113,5 +118,8 @@ export const deletePostController = async (req: Request, res: Response) => {
   const { id } = req.profile;
 
   const result = await deletePostService(id, data.id);
+
+  await invalidatePostCache(data.id);
+  await invalidateProfileCache(req.user.id);
   res.status(200).json(result);
 };

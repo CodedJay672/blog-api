@@ -14,8 +14,8 @@ import { TComment } from "@/@types/express/index.js";
 
 const getCacheKey = (input: string) => `comments:${input}`;
 
-const invalidateCommentsCache = (input: string) => {
-  client.del(getCacheKey(`comments:${input}`));
+export const invalidateCommentsCache = async (input: string) => {
+  await client.del(getCacheKey(input));
 };
 
 export const commentsRepository = {
@@ -24,12 +24,13 @@ export const commentsRepository = {
 
     if (result && result.parentId) {
       invalidatePostCache(result.parentId);
+      invalidateCommentsCache(`${result.parentId}:all`);
     }
 
     return result;
   },
 
-  async getCommentByIdFromDB(commentId: string) {
+  async getCommentByIdFromDB(commentId: string, profileId: string) {
     const result = await db.query.comments.findFirst({
       columns: {
         id: true,
@@ -46,6 +47,8 @@ export const commentsRepository = {
           sql<number>`(select count(*) from ${commentLikes} where ${table.id} = ${commentLikes.postId})`.mapWith(
             Number,
           ),
+        isLiked: (table, { sql }) =>
+          sql<boolean>`exists (select 1 from ${commentLikes} where ${commentLikes.postId} = ${table.id} and ${commentLikes.creator} = ${profileId})`,
       },
       with: {
         creator: {
@@ -63,7 +66,10 @@ export const commentsRepository = {
     return result;
   },
 
-  async getCommentById(commentId: string): Promise<TComment> {
+  async getCommentById(
+    commentId: string,
+    profileId: string,
+  ): Promise<TComment> {
     const cacheKey = getCacheKey(commentId);
     const cachedResponse = await client.get(cacheKey);
 
@@ -73,7 +79,7 @@ export const commentsRepository = {
       return JSON.parse(cachedResponse);
     }
 
-    const dbResponse = await this.getCommentByIdFromDB(commentId);
+    const dbResponse = await this.getCommentByIdFromDB(commentId, profileId);
     if (!dbResponse) {
       throw new AppError(404, "Comment not found.", "NotFound");
     }
@@ -83,19 +89,22 @@ export const commentsRepository = {
     return dbResponse;
   },
 
-  async getPostCommentsFromDB(postId: string) {
+  async getPostCommentsFromDB(postId: string, profileId: string) {
     const result = await db.query.comments.findMany({
       columns: {
         id: true,
         content: true,
         imgUrl: true,
         createdAt: true,
+        parentId: true,
       },
       extras: {
         likes: (table, { sql }) =>
           sql<number>`(select count(*) from ${commentLikes} where ${table.id} = ${commentLikes.postId})`.mapWith(
             Number,
           ),
+        isLiked: (table, { sql }) =>
+          sql<boolean>`exists (select 1 from ${commentLikes} where ${table.id} = ${commentLikes.postId} and ${commentLikes.creator} = ${profileId})`,
       },
       where: {
         parentId: postId,
@@ -116,7 +125,10 @@ export const commentsRepository = {
     return result;
   },
 
-  async getPostComments(postId: string): Promise<TComment[]> {
+  async getPostComments(
+    postId: string,
+    profileId: string,
+  ): Promise<TComment[]> {
     const cacheKey = getCacheKey(`${postId}:all`);
     const cacheResponse = await client.get(cacheKey);
 
@@ -127,7 +139,7 @@ export const commentsRepository = {
     }
 
     // cache miss
-    const result = await this.getPostCommentsFromDB(postId);
+    const result = await this.getPostCommentsFromDB(postId, profileId);
     if (!result) {
       return [];
     }

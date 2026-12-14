@@ -33,7 +33,7 @@ export const updateCommentService = async (
   content: CommentsUpdate,
 ) => {
   // get the post
-  const comment = await commentsRepository.getCommentById(commentId);
+  const comment = await commentsRepository.getCommentById(commentId, profileId);
   if (!comment) {
     throw new AppError(404, "Comment does not exist", "NotFound");
   }
@@ -59,7 +59,7 @@ export const deleteCommentService = async (
   commentId: string,
 ) => {
   // check if comment exists
-  const comment = await commentsRepository.getCommentById(commentId);
+  const comment = await commentsRepository.getCommentById(commentId, profileId);
   if (!comment) {
     throw new AppError(404, "Comment not found.", "NotFound");
   }
@@ -74,8 +74,11 @@ export const deleteCommentService = async (
   return result;
 };
 
-export const getCommentService = async (commentId: string) => {
-  const result = await commentsRepository.getCommentById(commentId);
+export const getCommentService = async (
+  commentId: string,
+  profileId: string,
+) => {
+  const result = await commentsRepository.getCommentById(commentId, profileId);
   if (!result) {
     throw new AppError(404, "Comment not found.", "NotFound");
   }
@@ -93,6 +96,6 @@ export const getPostCommentsService = async (
     throw new AppError(404, "The post was not found.", "NotFound.");
   }
 
-  const result = await commentsRepository.getPostComments(postId);
+  const result = await commentsRepository.getPostComments(postId, profileId);
   return result;
 };

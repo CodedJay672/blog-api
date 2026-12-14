@@ -44,7 +44,6 @@ router.get(
   "/me",
   header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   authMiddleware,
-  profileMiddleware,
   getLoggedInUserProfileController,
 );
 

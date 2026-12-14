@@ -1,21 +1,14 @@
 import type { PostsInsert } from "@/db/schema/posts.js";
 import { postsRepository } from "./posts.repositories.js";
 import { AppError } from "@/utils/app.error.js";
-import { profilesRepository } from "../profiles/profiles.repositories.js";
 
 export const createPostsServices = async (
-  userId: string,
+  profileId: string,
   input: PostsInsert,
 ) => {
-  // verify the user profile
-  const profile = await profilesRepository.getProfileByUserId(userId);
-  if (!profile) {
-    throw new AppError(404, "User profile not found", "AuthorizationError");
-  }
-
   const upload = await postsRepository.createPost({
     ...input,
-    authorId: profile.id,
+    authorId: profileId,
   });
   if (!upload) {
     throw new AppError(500, "Failed to create post.", "ServerError");
