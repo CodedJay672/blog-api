@@ -47,7 +47,7 @@ export const profilesRepository = {
             Number,
           ),
         following: (tab, { sql }) =>
-          sql<number>`(select count(*) from ${follows} where ${tab.userId} = ${follows.followerId})`.mapWith(
+          sql<number>`(select count(*) from ${follows} where ${tab.id} = ${follows.followerId})`.mapWith(
             Number,
           ),
         followers: (tab, { sql }) =>
@@ -113,7 +113,7 @@ export const profilesRepository = {
             Number,
           ),
         following: (tab, { sql }) =>
-          sql<number>`(select count(*) from ${follows}) where ${tab.id} = ${follows.followerId}`.mapWith(
+          sql<number>`(select count(*) from ${follows} where ${tab.id} = ${follows.followerId})`.mapWith(
             Number,
           ),
         followers: (tab, { sql }) =>

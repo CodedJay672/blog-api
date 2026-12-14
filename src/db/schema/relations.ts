@@ -7,13 +7,15 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.profiles.userId,
       to: r.users.id,
     }),
-    following: r.many.follows({
-      from: r.profiles.id,
-      to: r.follows.followingId,
+    following: r.many.profiles({
+      alias: "following",
+      from: r.profiles.id.through(r.follows.followerId),
+      to: r.profiles.id.through(r.follows.followingId),
     }),
-    followers: r.many.follows({
-      from: r.profiles.id,
-      to: r.follows.followerId,
+    followers: r.many.profiles({
+      alias: "followers",
+      from: r.profiles.id.through(r.follows.followingId),
+      to: r.profiles.id.through(r.follows.followerId),
     }),
     saved: r.many.bookmarks(),
     posts: r.many.posts(),
@@ -97,6 +99,18 @@ export const relations = defineRelations(schema, (r) => ({
     comments: r.one.comments({
       from: r.notifications.comment,
       to: r.comments.id,
+    }),
+  },
+  follows: {
+    followerProfile: r.one.profiles({
+      alias: "followers",
+      from: r.follows.followerId,
+      to: r.profiles.id,
+    }),
+    followingProfile: r.many.profiles({
+      alias: "following",
+      from: r.follows.followingId,
+      to: r.profiles.id,
     }),
   },
 }));

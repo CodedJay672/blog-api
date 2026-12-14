@@ -1,7 +1,7 @@
+import type { FollowsInsert } from "@/db/schema/follows.js";
 import { AppError } from "@/utils/app.error.js";
 import { profilesRepository } from "../profiles/profiles.repositories.js";
 import { followsRepository } from "./follows.repository.js";
-import type { FollowsInsert } from "@/db/schema/follows.js";
 
 export const followProfileService = async (
   profileId: string,
@@ -57,5 +57,23 @@ export const unfollowProfileService = async (
   }
 
   const result = await followsRepository.removeFollow(profileId, exists.id);
+  return result;
+};
+
+export const getAllFollowersService = async (profileId: string) => {
+  const result = await followsRepository.getAllFollowers(profileId);
+  if (!result || result.length === 0) {
+    return [];
+  }
+
+  return result;
+};
+
+export const getAllFollowingService = async (profileId: string) => {
+  const result = await followsRepository.getAllFollowing(profileId);
+  if (!result || result.length === 0) {
+    return [];
+  }
+
   return result;
 };
