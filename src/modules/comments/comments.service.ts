@@ -23,7 +23,10 @@ export const createCommentService = async (
     parentId: postId,
   } as CommentsInsert;
 
-  const result = await commentsRepository.createComment(data);
+  const result = await commentsRepository.createComment(
+    data,
+    parentPost.authorId,
+  );
   return result;
 };
 

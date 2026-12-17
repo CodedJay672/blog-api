@@ -6,6 +6,7 @@ import {
   CommentsInsert,
   CommentsUpdate,
 } from "@/db/schema/comments.js";
+import { notificationOutbox } from "@/db/schema/outbox.js";
 import { invalidatePostCache } from "../posts/posts.repositories.js";
 import { commentLikes } from "@/db/schema/comments-likes.js";
 import { client } from "@/config/redis.js";
@@ -19,8 +20,24 @@ export const invalidateCommentsCache = async (input: string) => {
 };
 
 export const commentsRepository = {
-  async createComment(data: CommentsInsert) {
-    const [result] = await db.insert(comments).values(data).returning();
+  async createComment(data: CommentsInsert, recipientId: string) {
+    const result = await db.transaction(async (tx) => {
+      const [comment] = await tx.insert(comments).values(data).returning();
+
+      if (comment && comment.author !== recipientId && comment.parentId) {
+        await tx.insert(notificationOutbox).values({
+          payload: {
+            type: "comment",
+            actorId: comment.author,
+            recipientId,
+            postId: comment.parentId,
+            commentId: comment.id,
+          },
+        });
+      }
+
+      return comment;
+    });
 
     if (result && result.parentId) {
       invalidatePostCache(result.parentId);
