@@ -12,6 +12,7 @@ export default defineConfig({
     "./src/db/schema/follows.ts",
     "./src/db/schema/likes.ts",
     "./src/db/schema/notifications.ts",
+    "./src/db/schema/outbox.ts",
     "./src/db/schema/otp.ts",
     "./src/db/schema/posts.ts",
     "./src/db/schema/profiles.ts",

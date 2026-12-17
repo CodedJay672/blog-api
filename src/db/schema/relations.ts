@@ -19,6 +19,16 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     saved: r.many.bookmarks(),
     posts: r.many.posts(),
+    notificationsReceived: r.many.notifications({
+      alias: "notification_recipient",
+      from: r.profiles.id,
+      to: r.notifications.recipientId,
+    }),
+    notificationsSent: r.many.notifications({
+      alias: "notification_actor",
+      from: r.profiles.id,
+      to: r.notifications.actorId,
+    }),
   },
   refreshTokens: {
     replacedBy: r.one.refreshTokens({
@@ -88,16 +98,22 @@ export const relations = defineRelations(schema, (r) => ({
     }),
   },
   notifications: {
-    follows: r.one.follows({
-      from: r.notifications.user,
-      to: r.follows.followerId,
+    recipient: r.one.profiles({
+      alias: "notification_recipient",
+      from: r.notifications.recipientId,
+      to: r.profiles.id,
     }),
-    likes: r.one.likes({
-      from: r.notifications.post,
-      to: r.likes.postId,
+    actor: r.one.profiles({
+      alias: "notification_actor",
+      from: r.notifications.actorId,
+      to: r.profiles.id,
     }),
-    comments: r.one.comments({
-      from: r.notifications.comment,
+    post: r.one.posts({
+      from: r.notifications.postId,
+      to: r.posts.id,
+    }),
+    comment: r.one.comments({
+      from: r.notifications.commentId,
       to: r.comments.id,
     }),
   },

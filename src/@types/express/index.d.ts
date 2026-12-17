@@ -87,3 +87,23 @@ export type TBookmark = {
     username: string | null;
   } | null;
 };
+
+export type NotificationOutboxPayload =
+  | {
+      type: "comment";
+      actorId: string;
+      recipientId: string;
+      postId: string;
+      commentId: string;
+    }
+  | {
+      type: "like";
+      actorId: string;
+      recipientId: string;
+      postId: string;
+    }
+  | {
+      type: "follow";
+      actorId: string;
+      recipientId: string;
+    };
