@@ -33,6 +33,13 @@ export const followProfileService = async (
 
   // add following
   const result = await followsRepository.addFollow(input);
+  if (!result) {
+    throw new AppError(
+      409,
+      "You are already following this profile",
+      "Forbidden",
+    );
+  }
   return result;
 };
 

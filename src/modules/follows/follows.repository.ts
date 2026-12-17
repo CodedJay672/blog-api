@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { client } from "@/config/redis.js";
 import db from "@/db/data/index.js";
 import { follows, type FollowsInsert } from "@/db/schema/follows.js";
+import { notificationOutbox } from "@/db/schema/outbox.js";
 
 const getFollowCacheKey = (followId: string) => `follows:${followId}`;
 
@@ -12,13 +13,35 @@ const invalidateFollowCache = async (key: string) => {
 
 export const followsRepository = {
   async addFollow(input: FollowsInsert) {
-    const [result] = await db
-      .insert(follows)
-      .values({ followerId: input.followerId, followingId: input.followingId })
-      .returning({ followingId: follows.followingId });
+    const followerId = input.followerId;
+    const followingId = input.followingId;
+    if (!followerId || !followingId) {
+      throw new Error("Follower and followed profile IDs are required.");
+    }
 
-    // invalidate follows cache
-    await invalidateFollowCache(`${input.followerId}:following`);
+    const result = await db.transaction(async (tx) => {
+      const [follow] = await tx
+        .insert(follows)
+        .values({ followerId, followingId })
+        .onConflictDoNothing()
+        .returning({ followingId: follows.followingId });
+
+      if (follow && followerId !== followingId) {
+        await tx.insert(notificationOutbox).values({
+          payload: {
+            type: "follow",
+            actorId: followerId,
+            recipientId: followingId,
+          },
+        });
+      }
+
+      return follow;
+    });
+
+    if (result) {
+      await invalidateFollowCache(`${followerId}:following`);
+    }
     return result;
   },
 

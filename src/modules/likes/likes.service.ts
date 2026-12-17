@@ -19,12 +19,17 @@ export const addLikeService = async (postId: string, creatorId: string) => {
   }
 
   // like the post
-  const isLiked = await likesRepository.addLike(postId, creatorId);
-  if (isLiked) {
-    await invalidatePostCache(postId);
+  const result = await likesRepository.addLike(
+    postId,
+    creatorId,
+    postExists.authorId,
+  );
+  if (!result) {
+    throw new AppError(409, "You have already liked this post", "Conflict");
   }
 
-  return { isLiked: !!isLiked };
+  await invalidatePostCache(postId);
+  return { isLiked: true };
 };
 
 export const removeLikeService = async (postId: string, profileId: string) => {
