@@ -46,10 +46,7 @@ router.patch(
     .notEmpty()
     .withMessage("Username is required.")
     .optional(),
-  header("Authorization")
-    .notEmpty()
-    .withMessage("Access token is missing.")
-    .optional(),
+  header("Authorization").notEmpty().withMessage("Access token is missing."),
   authMiddleware,
   profileMiddleware,
   updateProfileController,
@@ -77,6 +74,7 @@ router.delete(
     .notEmpty()
     .withMessage("Unauthorized. Token is missing"),
   authMiddleware,
+  profileMiddleware,
   deleteUserProfileController,
 );
 

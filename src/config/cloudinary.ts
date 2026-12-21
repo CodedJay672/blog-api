@@ -20,7 +20,7 @@ export async function uploadImage(
     // create the cloudinary upload options
     const options: UploadApiOptions = {
       ...(publicId && { public_id: publicId }),
-      folder: config.cloudinary.folderName,
+      ...(!publicId && { folder: config.cloudinary.folderName }),
       overwrite: true,
       unique_filename: true,
       use_filename: true,
@@ -40,9 +40,7 @@ export async function uploadImage(
 export async function deleteImage(publicId: string) {
   try {
     const result = await cloudinary.uploader.destroy(publicId);
-    const parsedResult = JSON.parse(result) as { result: string };
-
-    return parsedResult;
+    return result;
   } catch (error) {
     throw new AppError(500, "Failed to delete Image.", "ServerError");
   }

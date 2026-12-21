@@ -7,6 +7,8 @@ import { deleteImage, uploadImage } from "@/config/cloudinary.js";
 export const createPostsServices = async (input: PostsInsert) => {
   const upload = await postsRepository.createPost(input);
   if (!upload) {
+    // remove the uploaded asset
+    if (input.imageId) await deleteImage(input.imageId);
     throw new AppError(500, "Failed to create post.", "ServerError");
   }
 
@@ -69,8 +71,13 @@ export const updatePostService = async (
   const post = await postsRepository.updatePostByProfileId(data.id, profileId, {
     content: data.content,
     imgUrl: uploadResponse?.url,
+    imageId: uploadResponse?.public_id,
   });
   if (!post) {
+    // delete the updated image
+    if (uploadResponse && uploadResponse.public_id) {
+      await deleteImage(uploadResponse.public_id);
+    }
     throw new AppError(500, "Post update failed", "ServerError");
   }
 
