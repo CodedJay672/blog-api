@@ -2,6 +2,7 @@ import type { ProfilesInsert, ProfilesUpdate } from "@/db/schema/profiles.js";
 import { authRepository } from "../auth/auth.repositories.js";
 import { AppError } from "@/utils/app.error.js";
 import { profilesRepository } from "./profiles.repositories.js";
+import { uploadImage } from "@/config/cloudinary.js";
 
 export const createProfileService = async (
   userId: string,
@@ -39,12 +40,31 @@ export const createProfileService = async (
 export const updateProfileService = async (
   profileId: string,
   data: ProfilesUpdate,
+  imageId: string | null,
+  image?: Express.Multer.File,
 ) => {
+  // handle file upload
+  let imageUploadResponse:
+    | { public_id: string; secure_url: string; url: string }
+    | undefined = undefined;
+
+  if (image) {
+    imageUploadResponse = await uploadImage(image.buffer, imageId);
+    if (
+      !imageUploadResponse ||
+      !imageUploadResponse.public_id ||
+      !imageUploadResponse.url
+    ) {
+      throw new AppError(500, "Failed to upload your image.", "ServerError");
+    }
+  }
+
   // update the profile information with data
-  const updatedProfile = await profilesRepository.updateProfile(
-    profileId,
-    data,
-  );
+  const updatedProfile = await profilesRepository.updateProfile(profileId, {
+    ...data,
+    imgUrl: imageUploadResponse?.url,
+    imageId: imageUploadResponse?.public_id,
+  });
   return updatedProfile;
 };
 

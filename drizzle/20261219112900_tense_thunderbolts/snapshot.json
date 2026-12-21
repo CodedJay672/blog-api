@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0f6097db-82f2-4ffd-86d7-415a610cd381",
+  "prevIds": [
+    "2100b688-38f8-4645-9e06-400962ac170f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "image_id"
+      ],
+      "writes": [
+        "s|col|public.profiles.image_id",
+        "n|col|public.profiles.image_id",
+        "e|col|public.profiles.image_id"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "image_id",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

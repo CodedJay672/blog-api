@@ -1,5 +1,4 @@
 import {
-  index,
   pgTable,
   text,
   timestamp,
@@ -19,6 +18,7 @@ export const profiles = pgTable(
     lastName: varchar("last_name", { length: 200 }).notNull(),
     username: varchar("username", { length: 100 }),
     imgUrl: text("img_url"),
+    imageId: varchar("image_id", { length: 100 }),
     userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })

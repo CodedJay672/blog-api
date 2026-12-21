@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { matchedData, validationResult } from "express-validator";
 
 import { ProfilesInsert, ProfilesUpdate } from "@/db/schema/profiles.js";
+import { deleteImage, uploadImage } from "@/config/cloudinary.js";
 
 export const createProfileController = async (req: Request, res: Response) => {
   const { createProfileService } = await import("./profiles.services.js");
@@ -15,8 +16,31 @@ export const createProfileController = async (req: Request, res: Response) => {
   // get req body
   const data = matchedData<ProfilesInsert>(req, { locations: ["body"] });
   const userId = req.user.id;
+  const img = req.file;
 
-  const result = await createProfileService(userId, data);
+  let imgUploadResponse:
+    | { public_id: string; secure_url: string; url: string }
+    | undefined = undefined;
+
+  if (img) {
+    // handle Image upload
+    imgUploadResponse = await uploadImage(img.buffer);
+    if (
+      !imgUploadResponse ||
+      !imgUploadResponse.public_id ||
+      !imgUploadResponse.url
+    ) {
+      return res
+        .status(500)
+        .send({ error: "Something went wrong while uploading your file." });
+    }
+  }
+
+  const result = await createProfileService(userId, {
+    ...data,
+    imgUrl: imgUploadResponse?.url,
+    imageId: imgUploadResponse?.public_id,
+  });
   res.status(201).json(result);
 };
 
@@ -33,17 +57,14 @@ export const updateProfileController = async (req: Request, res: Response) => {
   const data = matchedData<ProfilesUpdate>(req, {
     locations: ["body"],
   });
+  const img = req.file;
 
   if (!req.profile) {
     return res.status(401).send({ error: "Unauthorized profile request." });
   }
-  const { id } = req.profile;
+  const { id, imageId } = req.profile;
 
-  if (req.file) {
-    // handle profile picture change
-  }
-
-  const result = await updateProfileService(id, data);
+  const result = await updateProfileService(id, data, imageId, img);
   res.status(200).json(result);
 };
 
@@ -104,6 +125,15 @@ export const deleteUserProfileController = async (
   const { deleteUserProfile } = await import("./profiles.services.js");
   const { id } = req.user;
 
+  if (!req.profile) {
+    return res.status(401).send({ error: "Unauthorized profile request." });
+  }
+  const { imageId } = req.profile;
+
+  // delete the image first;
+  if (imageId) {
+    await deleteImage(imageId);
+  }
   await deleteUserProfile(id);
   res.status(204).end();
 };

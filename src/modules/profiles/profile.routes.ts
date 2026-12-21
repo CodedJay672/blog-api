@@ -29,12 +29,27 @@ router.post(
   createProfileController,
 );
 
-router.put(
+router.patch(
   "/update",
-  body("firstName").trim().notEmpty().withMessage("First Name is required."),
-  body("lastName").trim().notEmpty().withMessage("Lastname is required."),
-  body("username").trim().notEmpty().withMessage("Username is required."),
-  header("Authorization").notEmpty().withMessage("Access token is missing."),
+  body("firstName")
+    .trim()
+    .notEmpty()
+    .withMessage("First Name is required.")
+    .optional(),
+  body("lastName")
+    .trim()
+    .notEmpty()
+    .withMessage("Lastname is required.")
+    .optional(),
+  body("username")
+    .trim()
+    .notEmpty()
+    .withMessage("Username is required.")
+    .optional(),
+  header("Authorization")
+    .notEmpty()
+    .withMessage("Access token is missing.")
+    .optional(),
   authMiddleware,
   profileMiddleware,
   updateProfileController,

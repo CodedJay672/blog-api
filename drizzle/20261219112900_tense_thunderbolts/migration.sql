@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "image_id" varchar(100);

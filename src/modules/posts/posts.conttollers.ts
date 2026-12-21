@@ -1,7 +1,11 @@
 import { matchedData, validationResult } from "express-validator";
 import type { Request, Response } from "express";
+
 import { invalidatePostCache } from "./posts.repositories.js";
 import { invalidateProfileCache } from "../profiles/profiles.repositories.js";
+import type { TUPloadFileResponse } from "@/@types/express/index.js";
+import { uploadImage } from "@/config/cloudinary.js";
+import { AppError } from "@/utils/app.error.js";
 
 export const createPostsController = async (req: Request, res: Response) => {
   const { createPostsServices } = await import("./posts.services.js");
@@ -20,16 +24,26 @@ export const createPostsController = async (req: Request, res: Response) => {
     return res.status(400).send({ error: "Profile is required." });
   }
   const { id } = req.profile;
+  let uploadResponse: TUPloadFileResponse | null = null;
 
   // handle image upload to get image url
-  const imgFiles = req.files;
-  if (Array.isArray(imgFiles) && imgFiles.length > 0) {
-    // TODO: handle file upload here
+  const postBanner = req.file;
+  if (postBanner) {
+    uploadResponse = await uploadImage(postBanner.buffer);
+    if (!uploadResponse || !uploadResponse.public_id || !uploadResponse.url) {
+      throw new AppError(
+        500,
+        "Failed to upload post banner image.",
+        "ServerError",
+      );
+    }
   }
 
-  const result = await createPostsServices(id, {
+  const result = await createPostsServices({
     ...data,
-    authorId: "",
+    authorId: id,
+    imageId: uploadResponse?.public_id,
+    imgUrl: uploadResponse?.url,
   });
 
   await invalidatePostCache(result.id);
@@ -85,15 +99,18 @@ export const updatePostController = async (req: Request, res: Response) => {
   const data = matchedData<{
     content: string;
     id: string;
-    imgUrl: string;
   }>(req, { locations: ["body", "params"] });
 
   if (!req.profile) {
     return res.status(400).send({ error: "Profile is required." });
   }
   const { id } = req.profile;
+  const newBannerImage = req.file;
 
-  const result = await updatePostService(id, data);
+  const result = await updatePostService(id, {
+    ...data,
+    newImage: newBannerImage,
+  });
 
   res.status(200).json(result);
 };

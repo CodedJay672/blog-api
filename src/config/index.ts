@@ -20,6 +20,12 @@ type TCofig = {
     refreshTokenName: string;
     redisUrl: string;
   };
+  cloudinary: {
+    cloudName: string;
+    apiKey: string;
+    apiSecret: string;
+    folderName: string;
+  };
   isProduction: boolean;
   databaseUrl: string;
 };
@@ -40,6 +46,12 @@ export const config: TCofig = {
     accessTokenName: process.env.ACCESS_TOKEN_NAME!,
     refreshTokenName: process.env.REFRESH_TOKEN_NAME!,
     redisUrl: process.env.REDIS_URL!,
+  },
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME || "",
+    apiSecret: process.env.CLOUDINARY_API_SECRET || "",
+    apiKey: process.env.CLOUDINARY_API_KEY || "",
+    folderName: process.env.CLOUDINARY_ASSET_FOLDER || "",
   },
   isProduction: process.env.NODE_ENV === "production",
   databaseUrl: process.env.DATABASE_URL || "",
