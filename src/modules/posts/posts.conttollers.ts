@@ -3,9 +3,6 @@ import type { Request, Response } from "express";
 
 import { invalidatePostCache } from "./posts.repositories.js";
 import { invalidateProfileCache } from "../profiles/profiles.repositories.js";
-import type { TUPloadFileResponse } from "@/@types/express/index.js";
-import { uploadImage } from "@/config/cloudinary.js";
-import { AppError } from "@/utils/app.error.js";
 
 export const createPostsController = async (req: Request, res: Response) => {
   const { createPostsServices } = await import("./posts.services.js");
@@ -24,27 +21,16 @@ export const createPostsController = async (req: Request, res: Response) => {
     return res.status(400).send({ error: "Profile is required." });
   }
   const { id } = req.profile;
-  let uploadResponse: TUPloadFileResponse | null = null;
 
   // handle image upload to get image url
   const postBanner = req.file;
-  if (postBanner) {
-    uploadResponse = await uploadImage(postBanner.buffer);
-    if (!uploadResponse || !uploadResponse.public_id || !uploadResponse.url) {
-      throw new AppError(
-        500,
-        "Failed to upload post banner image.",
-        "ServerError",
-      );
-    }
-  }
-
-  const result = await createPostsServices({
-    ...data,
-    authorId: id,
-    imageId: uploadResponse?.public_id,
-    imgUrl: uploadResponse?.url,
-  });
+  const result = await createPostsServices(
+    {
+      ...data,
+      authorId: id,
+    },
+    postBanner,
+  );
 
   await invalidatePostCache(result.id);
   await invalidateProfileCache(req.user.id);

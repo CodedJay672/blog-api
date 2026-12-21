@@ -4,8 +4,27 @@ import { AppError } from "@/utils/app.error.js";
 import type { TUPloadFileResponse } from "@/@types/express/index.js";
 import { deleteImage, uploadImage } from "@/config/cloudinary.js";
 
-export const createPostsServices = async (input: PostsInsert) => {
-  const upload = await postsRepository.createPost(input);
+export const createPostsServices = async (
+  input: PostsInsert,
+  image?: Express.Multer.File,
+) => {
+  let uploadResponse: TUPloadFileResponse | null = null;
+  if (image) {
+    uploadResponse = await uploadImage(image.buffer);
+    if (!uploadResponse || !uploadResponse.public_id || !uploadResponse.url) {
+      throw new AppError(
+        500,
+        "Failed to upload post banner image.",
+        "ServerError",
+      );
+    }
+  }
+
+  const upload = await postsRepository.createPost({
+    ...input,
+    imageId: uploadResponse?.public_id,
+    imgUrl: uploadResponse?.url,
+  });
   if (!upload) {
     // remove the uploaded asset
     if (input.imageId) await deleteImage(input.imageId);
