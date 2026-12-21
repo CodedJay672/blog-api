@@ -1,16 +1,33 @@
 import type { PostsInsert } from "@/db/schema/posts.js";
 import { postsRepository } from "./posts.repositories.js";
 import { AppError } from "@/utils/app.error.js";
+import type { TUPloadFileResponse } from "@/@types/express/index.js";
+import { deleteImage, uploadImage } from "@/config/cloudinary.js";
 
 export const createPostsServices = async (
-  profileId: string,
   input: PostsInsert,
+  image?: Express.Multer.File,
 ) => {
+  let uploadResponse: TUPloadFileResponse | null = null;
+  if (image) {
+    uploadResponse = await uploadImage(image.buffer);
+    if (!uploadResponse || !uploadResponse.public_id || !uploadResponse.url) {
+      throw new AppError(
+        500,
+        "Failed to upload post banner image.",
+        "ServerError",
+      );
+    }
+  }
+
   const upload = await postsRepository.createPost({
     ...input,
-    authorId: profileId,
+    imageId: uploadResponse?.public_id,
+    imgUrl: uploadResponse?.url,
   });
   if (!upload) {
+    // remove the uploaded asset
+    if (input.imageId) await deleteImage(input.imageId);
     throw new AppError(500, "Failed to create post.", "ServerError");
   }
 
@@ -40,7 +57,7 @@ export const updatePostService = async (
   data: {
     content: string;
     id: string;
-    imgUrl: string;
+    newImage?: Express.Multer.File;
   },
 ) => {
   // get the post
@@ -61,11 +78,25 @@ export const updatePostService = async (
     );
   }
 
+  // handle new banner upload
+  let uploadResponse: TUPloadFileResponse | null = null;
+  if (data.newImage) {
+    uploadResponse = await uploadImage(data.newImage.buffer, oldPost.imageId);
+    if (!uploadResponse || !uploadResponse.public_id || !uploadResponse.url) {
+      throw new AppError(500, "Failed to upload new image.", "ServerError");
+    }
+  }
+
   const post = await postsRepository.updatePostByProfileId(data.id, profileId, {
     content: data.content,
-    imgUrl: data.imgUrl,
+    imgUrl: uploadResponse?.url,
+    imageId: uploadResponse?.public_id,
   });
   if (!post) {
+    // delete the updated image
+    if (uploadResponse && uploadResponse.public_id) {
+      await deleteImage(uploadResponse.public_id);
+    }
     throw new AppError(500, "Post update failed", "ServerError");
   }
 
@@ -89,6 +120,12 @@ export const deletePostService = async (profileId: string, postId: string) => {
     );
   }
 
+  // delete the post banner first
+  if (post.imageId) {
+    await deleteImage(post.imageId);
+  }
+
+  // delete the post record
   const result = await postsRepository.deletePost(postId, creatorId);
   return { isDeleted: !!result };
 };

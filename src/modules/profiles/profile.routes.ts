@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { body, header, param } from "express-validator";
+import { body, header, oneOf, param } from "express-validator";
 
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import {
@@ -29,11 +29,19 @@ router.post(
   createProfileController,
 );
 
-router.put(
+router.patch(
   "/update",
-  body("firstName").trim().notEmpty().withMessage("First Name is required."),
-  body("lastName").trim().notEmpty().withMessage("Lastname is required."),
-  body("username").trim().notEmpty().withMessage("Username is required."),
+  oneOf(
+    [
+      body("firstName")
+        .trim()
+        .notEmpty()
+        .withMessage("First Name is required."),
+      body("lastName").trim().notEmpty().withMessage("Lastname is required."),
+      body("username").trim().notEmpty().withMessage("Username is required."),
+    ],
+    { message: "Update at least one field.", errorType: "flat" },
+  ),
   header("Authorization").notEmpty().withMessage("Access token is missing."),
   authMiddleware,
   profileMiddleware,
@@ -62,6 +70,7 @@ router.delete(
     .notEmpty()
     .withMessage("Unauthorized. Token is missing"),
   authMiddleware,
+  profileMiddleware,
   deleteUserProfileController,
 );
 

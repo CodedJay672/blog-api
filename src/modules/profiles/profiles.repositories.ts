@@ -37,6 +37,8 @@ export const profilesRepository = {
         firstName: true,
         lastName: true,
         username: true,
+        imgUrl: true,
+        imageId: true,
       },
       where: {
         userId: input,
@@ -103,6 +105,8 @@ export const profilesRepository = {
         firstName: true,
         lastName: true,
         username: true,
+        imageId: true,
+        imgUrl: true,
       },
       where: {
         username,

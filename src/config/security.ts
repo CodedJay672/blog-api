@@ -16,7 +16,7 @@ export const corsRules = cors((req, cb) => {
   cb(null, {
     origin: originIsAllowed,
     credentials: originIsAllowed,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization", "Accept"],
     optionsSuccessStatus: 204,
   });

@@ -17,6 +17,7 @@
     "@types/redis": "^4.0.10",
     "bcrypt": "^6.0.0",
     "bullmq": "^6.7.14",
+    "cloudinary": "^2.12.0",
     "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

@@ -1,5 +1,6 @@
 import { matchedData, validationResult } from "express-validator";
 import type { Request, Response } from "express";
+
 import { invalidatePostCache } from "./posts.repositories.js";
 import { invalidateProfileCache } from "../profiles/profiles.repositories.js";
 
@@ -22,15 +23,14 @@ export const createPostsController = async (req: Request, res: Response) => {
   const { id } = req.profile;
 
   // handle image upload to get image url
-  const imgFiles = req.files;
-  if (Array.isArray(imgFiles) && imgFiles.length > 0) {
-    // TODO: handle file upload here
-  }
-
-  const result = await createPostsServices(id, {
-    ...data,
-    authorId: "",
-  });
+  const postBanner = req.file;
+  const result = await createPostsServices(
+    {
+      ...data,
+      authorId: id,
+    },
+    postBanner,
+  );
 
   await invalidatePostCache(result.id);
   await invalidateProfileCache(req.user.id);
@@ -85,15 +85,18 @@ export const updatePostController = async (req: Request, res: Response) => {
   const data = matchedData<{
     content: string;
     id: string;
-    imgUrl: string;
   }>(req, { locations: ["body", "params"] });
 
   if (!req.profile) {
     return res.status(400).send({ error: "Profile is required." });
   }
   const { id } = req.profile;
+  const newBannerImage = req.file;
 
-  const result = await updatePostService(id, data);
+  const result = await updatePostService(id, {
+    ...data,
+    newImage: newBannerImage,
+  });
 
   res.status(200).json(result);
 };

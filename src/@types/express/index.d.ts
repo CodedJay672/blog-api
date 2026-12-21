@@ -9,6 +9,8 @@ declare global {
       profile?: {
         id: string;
         username: string | null;
+        imgUrl: string | null;
+        imageId: string | null;
       };
     }
   }
@@ -23,6 +25,7 @@ export type TPost = {
   createdAt: Date | null;
   updatedAt: Date | null;
   authorId: string;
+  imageId: string | null;
   comments: number;
   likesCount: number;
   bookmarksCount: number;
@@ -43,6 +46,8 @@ export type TProfileWithUser = {
   firstName: string;
   lastName: string;
   username: string | null;
+  imgUrl: string | null;
+  imageId: string | null;
   following: number;
   followers: number;
   posts: number;
@@ -107,3 +112,9 @@ export type NotificationOutboxPayload =
       actorId: string;
       recipientId: string;
     };
+
+export type TUPloadFileResponse = {
+  public_id: string;
+  secure_url: string;
+  url: string;
+};

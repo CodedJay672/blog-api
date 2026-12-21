@@ -21,14 +21,17 @@ router.post(
     .notEmpty()
     .withMessage("Invalid access token."),
   body("content").trim().notEmpty().withMessage("Content must not be empty."),
-  body("imgUrl").trim().isString().withMessage("Invalid image url").optional(),
   authMiddleware,
   profileMiddleware,
   createPostsController,
 );
 router.get(
   "/",
-  header("Authorization").notEmpty().withMessage("Authorization not allowed."),
+  header("Authorization")
+    .exists()
+    .withMessage("Missing authentication token.")
+    .notEmpty()
+    .withMessage("Authorization not allowed."),
   authMiddleware,
   profileMiddleware,
   getAllPostsController,
@@ -49,7 +52,6 @@ router.get(
 router.put(
   "/:id/update",
   body("content").trim().notEmpty().withMessage("Content cannot be blank."),
-  body("imgUrl").trim().isString().withMessage("Invalid image url").optional(),
   param("id")
     .trim()
     .notEmpty()

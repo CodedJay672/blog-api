@@ -1,25 +1,25 @@
-import express from "express";
-import helmet from "helmet";
 import compression from "compression";
 import cookieParser from "cookie-parser";
+import express from "express";
+import helmet from "helmet";
 import multer from "multer";
 
 // local inports
 import { config } from "./config/index.js";
 import { corsRules, rateLimiterRules } from "./config/security.js";
 
-import healthRouter from "./modules/health/health.router.js";
 import authRouter from "./modules/auth/auth.routes.js";
 import otpRouter from "./modules/auth/otp/otp.routes.js";
-import postsRouter from "./modules/posts/posts.routes.js";
 import refreshTokenRouter from "./modules/auth/refresh-token/refresh.routers.js";
-import profileRouter from "./modules/profiles/profile.routes.js";
-import likesRouter from "./modules/likes/likes.route.js";
-import commentsRouter from "./modules/comments/comments.route.js";
 import bookmarkRouter from "./modules/bookmarks/bookmark.router.js";
-import followRouter from "./modules/follows/follows.route.js";
 import commentLikesRouter from "./modules/comment-likes/comment-likes.route.js";
+import commentsRouter from "./modules/comments/comments.route.js";
+import followRouter from "./modules/follows/follows.route.js";
+import healthRouter from "./modules/health/health.router.js";
+import likesRouter from "./modules/likes/likes.route.js";
 import notificationsRouter from "./modules/notifications/notifications.route.js";
+import postsRouter from "./modules/posts/posts.routes.js";
+import profileRouter from "./modules/profiles/profile.routes.js";
 
 import { errorHander } from "./modules/middleware/error.middleware.js";
 
@@ -47,7 +47,7 @@ app.use(
 // routes
 app.use("/auth", authRouter);
 app.use("/otp", otpRouter);
-app.use("/posts", uploads.array("post_images", 3), postsRouter);
+app.use("/posts", uploads.single("banner"), postsRouter);
 app.use("/refresh-token", refreshTokenRouter);
 app.use("/profile", uploads.single("profile_img"), profileRouter);
 app.use("/likes", likesRouter);
