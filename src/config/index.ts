@@ -28,6 +28,7 @@ type TCofig = {
   };
   smtpUser: string;
   smtpPassword: string;
+  emailPayloadEncryptionKey: string;
   isProduction: boolean;
   databaseUrl: string;
 };
@@ -57,6 +58,7 @@ export const config: TCofig = {
   },
   smtpUser: process.env.SMTP_USER || "fake-smtp-user",
   smtpPassword: process.env.SMTP_PASS || "fake-smtp-pwd",
+  emailPayloadEncryptionKey: process.env.EMAIL_PAYLOAD_ENCRYPTION_KEY || "",
   isProduction: process.env.NODE_ENV === "production",
   databaseUrl: process.env.DATABASE_URL || "",
 };

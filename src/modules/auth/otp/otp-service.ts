@@ -8,6 +8,7 @@ import {
 } from "../../../utils/password-actions.js";
 import { otpRepository } from "./otp.repositories.js";
 import { UserSelect } from "@/db/schema/users.js";
+import { encryptEmailPayload } from "@/utils/email-payload.js";
 
 async function getOTPByEmailAndPurpose(
   email: string,
@@ -72,16 +73,30 @@ export const requestOTPService = async (
   )
     throw new AppError(409, "Cannot request a new OTP code.", "Conflict");
 
+  if (!purpose) {
+    throw new AppError(400, "OTP purpose is required.", "ValidationError");
+  }
+
   // generate and hash new otp
   const newOTP = randomInt(100000, 1000000).toString();
   const newHashedOTP = await hashPassword(newOTP);
+  const encryptedEmailPayload = encryptEmailPayload({
+    to: email,
+    otp: newOTP,
+    purpose,
+  });
 
-  // persist the new OTP hash
-  const updatedOTP = await otpRepository.updateOTPHash(
-    persistedOTP.id,
-    newHashedOTP,
-  );
+  const updatedOTP = await otpRepository.updateOTPHashWithEmail({
+    tokenId: persistedOTP.id,
+    expectedHash: persistedOTP.codeHash,
+    newHash: newHashedOTP,
+    encryptedEmailPayload,
+  });
+  if (!updatedOTP)
+    throw new AppError(409, "Cannot request a new OTP code.", "Conflict");
+
   return {
-    otpCreated: !!updatedOTP,
+    otpCreated: true,
+    emailQueued: true,
   };
 };

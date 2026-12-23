@@ -2,33 +2,50 @@ import { Queue } from "bullmq";
 
 import { createBullMqRedisConnection } from "@/config/bullmq.js";
 
-type EmailJobData = {
-  userId: string;
-};
-
-type EmailJobResult = {
-  otpId: string;
+export type EmailJobData = {
+  outboxId: string;
 };
 
 export const emailQueue = new Queue<
   EmailJobData,
-  EmailJobResult,
+  void,
   "deliver-email"
 >("email", {
   connection: createBullMqRedisConnection(),
   defaultJobOptions: {
-    attempts: 3,
+    attempts: 5,
     backoff: {
       type: "exponential",
       delay: 1_000,
     },
-    removeOnComplete: 1_000,
-    removeOnFail: 5_000,
+    removeOnComplete: {
+      age: 30 * 24 * 60 * 60,
+      count: 10_000,
+    },
+    removeOnFail: {
+      age: 30 * 24 * 60 * 60,
+      count: 10_000,
+    },
   },
 });
 
-emailQueue.on("error", (error) => console.log("Email queue failed.", error));
+emailQueue.on("error", (error) =>
+  console.error("Email queue error:", error),
+);
 
-export const enqueueEmailEvent = async (userId: string) => {
-  return emailQueue.add("deliver-email", { userId }, { jobId: userId });
+export const enqueueEmailOutboxEvent = async (outboxId: string) => {
+  const existingJob = await emailQueue.getJob(outboxId);
+  if (existingJob) {
+    if ((await existingJob.getState()) === "failed") {
+      await existingJob.retry("failed");
+    }
+
+    return existingJob;
+  }
+
+  return emailQueue.add(
+    "deliver-email",
+    { outboxId },
+    { jobId: outboxId },
+  );
 };

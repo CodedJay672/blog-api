@@ -2,15 +2,31 @@ import { eq } from "drizzle-orm";
 
 import db from "../../db/data/index.js";
 import { users, UserUpdate, type UserInsert } from "../../db/schema/users.js";
+import { emailOutbox } from "@/db/schema/email-outbox.js";
+import { otp, type OTPInsert } from "@/db/schema/otp.js";
 
 export const authRepository = {
-  async createUser(input: UserInsert) {
-    const [newUser] = await db
-      .insert(users)
-      .values(input)
-      .returning({ id: users.id, email: users.email });
+  async createUserWithRegistrationOTP(
+    userInput: UserInsert,
+    otpInput: OTPInsert,
+    encryptedEmailPayload: string,
+  ) {
+    return db.transaction(async (tx) => {
+      const [user] = await tx
+        .insert(users)
+        .values(userInput)
+        .returning({ id: users.id, email: users.email });
+      const [persistedOTP] = await tx
+        .insert(otp)
+        .values(otpInput)
+        .returning({ id: otp.id });
 
-    return newUser;
+      await tx
+        .insert(emailOutbox)
+        .values({ encryptedPayload: encryptedEmailPayload });
+
+      return { user, persistedOTP };
+    });
   },
 
   async findUserById(id: string) {

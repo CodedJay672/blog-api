@@ -4,7 +4,6 @@ import type { UserInsert } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app.error.js";
 import { checkPassword, hashPassword } from "../../utils/password-actions.js";
 import { authRepository } from "./auth.repositories.js";
-import { otpRepository } from "./otp/otp.repositories.js";
 import {
   signAccessToken,
   signRefreshToken,
@@ -13,49 +12,42 @@ import {
 import type { SessionPayload } from "../../@types/express/index.js";
 import { refreshTokenRepository } from "./refresh-token/refresh.repositories.js";
 import { getTokenTTL, hashToken } from "@/utils/hash-refresh-token.js";
-import { transporter } from "@/config/email.js";
-import nodemailer from "nodemailer";
+import { encryptEmailPayload } from "@/utils/email-payload.js";
 
 export const registerService = async (input: UserInsert) => {
   // hash the password
   const hashedPassword = await hashPassword(input.password);
 
-  // insert the password hash into the DB
-  const user = await authRepository.createUser({
-    ...input,
-    password: hashedPassword,
-  });
-
   // generate otp for email verification
   const otp = randomInt(100000, 1000000).toString();
   const hashedOTP = await hashPassword(otp);
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-  // send otp via email
-  const info = await transporter.sendMail({
-    from: "Blog Api <info@onlygadgets.ng>",
-    to: user.email,
-    subject: "OTP",
-    html: `<p>Your OTP is <b>${otp}</b>. This code expires in 10 minutess.</p>`,
-  });
-
-  if (info) {
-    console.log("Message %s delivered successfully", info.messageId);
-    console.log("Preview URL: ", nodemailer.getTestMessageUrl(info));
-  }
-
-  // save the otphash to the db
-  const persistedOTP = await otpRepository.createOTP({
-    codeHash: hashedOTP,
-    email: user.email,
-    expiresAt,
-    isConsumed: false,
+  const encryptedEmailPayload = encryptEmailPayload({
+    to: input.email,
+    otp,
     purpose: "registration",
   });
+
+  const { user, persistedOTP } =
+    await authRepository.createUserWithRegistrationOTP(
+      {
+        ...input,
+        password: hashedPassword,
+      },
+      {
+        codeHash: hashedOTP,
+        email: input.email,
+        expiresAt,
+        isConsumed: false,
+        purpose: "registration",
+      },
+      encryptedEmailPayload,
+    );
 
   return {
     ...user,
     otpCreated: !!persistedOTP,
+    emailQueued: true,
   };
 };
 

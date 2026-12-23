@@ -1,16 +1,11 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, lte, or } from "drizzle-orm";
 
 import db from "../../../db/data/index.js";
 import { otp, OTPInsert } from "../../../db/schema/otp.js";
 import { users } from "@/db/schema/users.js";
+import { emailOutbox } from "@/db/schema/email-outbox.js";
 
 export const otpRepository = {
-  async createOTP(input: OTPInsert) {
-    const [newOTP] = await db.insert(otp).values(input).returning();
-
-    return newOTP;
-  },
-
   async getOTPByEmail(email: string, purpose: OTPInsert["purpose"]) {
     const [existingOTP] = await db
       .select({
@@ -55,17 +50,37 @@ export const otpRepository = {
     return isVerified;
   },
 
-  async updateOTPHash(tokenId: string, newHash: string) {
-    const [updatedOTP] = await db
-      .update(otp)
-      .set({
-        codeHash: newHash,
-        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-      })
-      .where(eq(otp.id, tokenId))
-      .returning({ id: otp.id, codeHash: otp.codeHash });
+  async updateOTPHashWithEmail(input: {
+    tokenId: string;
+    expectedHash: string;
+    newHash: string;
+    encryptedEmailPayload: string;
+  }) {
+    return db.transaction(async (tx) => {
+      const [updatedOTP] = await tx
+        .update(otp)
+        .set({
+          codeHash: input.newHash,
+          expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+        })
+        .where(
+          and(
+            eq(otp.id, input.tokenId),
+            eq(otp.codeHash, input.expectedHash),
+            or(eq(otp.isConsumed, false), isNull(otp.isConsumed)),
+            lte(otp.expiresAt, new Date(Date.now() + 60 * 1000)),
+          ),
+        )
+        .returning({ id: otp.id });
 
-    return updatedOTP;
+      if (!updatedOTP) return null;
+
+      await tx
+        .insert(emailOutbox)
+        .values({ encryptedPayload: input.encryptedEmailPayload });
+
+      return updatedOTP;
+    });
   },
 
   async deleteOTP(tokenId: string) {

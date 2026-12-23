@@ -1,0 +1,1 @@
+ALTER TABLE "email_outbox" ADD COLUMN "processed_at" timestamp;
