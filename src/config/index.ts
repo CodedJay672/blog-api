@@ -26,6 +26,8 @@ type TCofig = {
     apiSecret: string;
     folderName: string;
   };
+  smtpUser: string;
+  smtpPassword: string;
   isProduction: boolean;
   databaseUrl: string;
 };
@@ -53,6 +55,8 @@ export const config: TCofig = {
     apiKey: process.env.CLOUDINARY_API_KEY || "",
     folderName: process.env.CLOUDINARY_ASSET_FOLDER || "",
   },
+  smtpUser: process.env.SMTP_USER || "fake-smtp-user",
+  smtpPassword: process.env.SMTP_PASS || "fake-smtp-pwd",
   isProduction: process.env.NODE_ENV === "production",
   databaseUrl: process.env.DATABASE_URL || "",
 };

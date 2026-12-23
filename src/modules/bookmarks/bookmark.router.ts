@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { header, param } from "express-validator";
+import { param } from "express-validator";
 
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import {
@@ -14,7 +14,6 @@ const router = Router();
 
 router.get(
   "/",
-  header("Authorization").notEmpty().withMessage("Invalid authorization token"),
   authMiddleware,
   profileMiddleware,
   getAllProfileBookmarksController,
@@ -28,7 +27,6 @@ router.post(
     .withMessage("Post Id is missing.")
     .isUUID()
     .withMessage("Invalid post id."),
-  header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   authMiddleware,
   profileMiddleware,
   createBookmarksController,
@@ -42,7 +40,6 @@ router.delete(
     .withMessage("Post id is missing.")
     .isUUID()
     .withMessage("Invalid post Id"),
-  header("Authorization").notEmpty().withMessage("Bearer token is missing"),
   authMiddleware,
   profileMiddleware,
   removeBookmarkController,
@@ -51,9 +48,6 @@ router.delete(
 router.get(
   "/:postId",
   param("postId").exists().isUUID().withMessage("Invalid post id."),
-  header("Authorization")
-    .notEmpty()
-    .withMessage("Invalid authorization token."),
   authMiddleware,
   profileMiddleware,
   getBookmarkByIdControler,

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { header, param } from "express-validator";
+import { param } from "express-validator";
 
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import {
@@ -14,7 +14,6 @@ const router = Router();
 
 router.post(
   "/:username/add",
-  header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   param("username").trim().notEmpty().withMessage("Username is missing."),
   authMiddleware,
   profileMiddleware,
@@ -23,7 +22,6 @@ router.post(
 
 router.get(
   "/all/followers",
-  header("Authorization").notEmpty().withMessage("Unauthorized request."),
   authMiddleware,
   profileMiddleware,
   getAllFollowersController,
@@ -31,7 +29,6 @@ router.get(
 
 router.get(
   "/all/following",
-  header("Authorization").notEmpty().withMessage("Unauthorized request."),
   authMiddleware,
   profileMiddleware,
   getAllFollowingController,
@@ -39,7 +36,6 @@ router.get(
 
 router.delete(
   "/:username/remove",
-  header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   param("username").trim().notEmpty().withMessage("Username is missing."),
   authMiddleware,
   profileMiddleware,

@@ -13,6 +13,8 @@ import {
 import type { SessionPayload } from "../../@types/express/index.js";
 import { refreshTokenRepository } from "./refresh-token/refresh.repositories.js";
 import { getTokenTTL, hashToken } from "@/utils/hash-refresh-token.js";
+import { transporter } from "@/config/email.js";
+import nodemailer from "nodemailer";
 
 export const registerService = async (input: UserInsert) => {
   // hash the password
@@ -29,7 +31,18 @@ export const registerService = async (input: UserInsert) => {
   const hashedOTP = await hashPassword(otp);
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
-  // TODO: send OTP to the users email
+  // send otp via email
+  const info = await transporter.sendMail({
+    from: "Blog Api <info@onlygadgets.ng>",
+    to: user.email,
+    subject: "OTP",
+    html: `<p>Your OTP is <b>${otp}</b>. This code expires in 10 minutess.</p>`,
+  });
+
+  if (info) {
+    console.log("Message %s delivered successfully", info.messageId);
+    console.log("Preview URL: ", nodemailer.getTestMessageUrl(info));
+  }
 
   // save the otphash to the db
   const persistedOTP = await otpRepository.createOTP({

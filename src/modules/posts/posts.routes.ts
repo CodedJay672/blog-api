@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { body, header, param } from "express-validator";
+import { body, param } from "express-validator";
 
 import {
   createPostsController,
@@ -15,11 +15,6 @@ const router = Router();
 
 router.post(
   "/create",
-  header("Authorization")
-    .exists()
-    .withMessage("Missing access token")
-    .notEmpty()
-    .withMessage("Invalid access token."),
   body("content").trim().notEmpty().withMessage("Content must not be empty."),
   authMiddleware,
   profileMiddleware,
@@ -27,11 +22,6 @@ router.post(
 );
 router.get(
   "/",
-  header("Authorization")
-    .exists()
-    .withMessage("Missing authentication token.")
-    .notEmpty()
-    .withMessage("Authorization not allowed."),
   authMiddleware,
   profileMiddleware,
   getAllPostsController,
@@ -44,7 +34,6 @@ router.get(
     .withMessage("Post Id is required.")
     .isUUID()
     .withMessage("Invalid post Id"),
-  header("Authorization").notEmpty().withMessage("Authorization not allowed."),
   authMiddleware,
   profileMiddleware,
   getPostByIdController,
@@ -58,7 +47,6 @@ router.put(
     .withMessage("Post ID is missing.")
     .isUUID()
     .withMessage("Invalid Post ID"),
-  header("Authorization").notEmpty().withMessage("Unauthorized user"),
   authMiddleware,
   profileMiddleware,
   updatePostController,
@@ -71,7 +59,6 @@ router.delete(
     .withMessage("Post Id is missing.")
     .isUUID()
     .withMessage("Invalid post id"),
-  header("Authorization").notEmpty().withMessage("Missing access token."),
   authMiddleware,
   profileMiddleware,
   deletePostController,

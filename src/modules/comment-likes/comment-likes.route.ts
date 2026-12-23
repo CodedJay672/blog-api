@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { header, param } from "express-validator";
+import { param } from "express-validator";
 
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import { profileMiddleware } from "../middleware/profile.middleware.js";
@@ -18,9 +18,6 @@ router.post(
     .withMessage("Post Id is required.")
     .isUUID()
     .withMessage("Invalid postId"),
-  header("Authorization")
-    .notEmpty()
-    .withMessage("Authorization header is required."),
   authMiddleware,
   profileMiddleware,
   likeCommentController,
@@ -34,9 +31,6 @@ router.delete(
     .withMessage("Post Id is required.")
     .isUUID()
     .withMessage("Invalid postId"),
-  header("Authorization")
-    .notEmpty()
-    .withMessage("Authorization header is required."),
   authMiddleware,
   profileMiddleware,
   unlikeCommentController,

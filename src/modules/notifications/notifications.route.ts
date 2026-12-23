@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { header, param, query } from "express-validator";
+import { param, query } from "express-validator";
 
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import { profileMiddleware } from "../middleware/profile.middleware.js";
@@ -12,7 +12,6 @@ const router = Router();
 
 router.get(
   "/",
-  header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   query("limit")
     .optional()
     .isInt({ min: 1, max: 100 })
@@ -30,7 +29,6 @@ router.get(
 
 router.patch(
   "/:notificationId/read",
-  header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   param("notificationId")
     .trim()
     .notEmpty()
