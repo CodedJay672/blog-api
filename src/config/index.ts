@@ -9,6 +9,7 @@ type TCofig = {
     domains: string[];
     rateLimitMs: number;
     rateLimitMax: number;
+    passwordResetLimiter: number;
     jsonLimit: string;
     urlencodeLimit: string;
     saltRounds: number;
@@ -28,6 +29,7 @@ type TCofig = {
   };
   smtpUser: string;
   smtpPassword: string;
+  passwordResetUrl: string;
   emailPayloadEncryptionKey: string;
   isProduction: boolean;
   databaseUrl: string;
@@ -49,6 +51,7 @@ export const config: TCofig = {
     accessTokenName: process.env.ACCESS_TOKEN_NAME!,
     refreshTokenName: process.env.REFRESH_TOKEN_NAME!,
     redisUrl: process.env.REDIS_URL!,
+    passwordResetLimiter: parseInt(process.env.PASSWORD_RATE_LIMIT!),
   },
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || "",
@@ -58,6 +61,7 @@ export const config: TCofig = {
   },
   smtpUser: process.env.SMTP_USER || "fake-smtp-user",
   smtpPassword: process.env.SMTP_PASS || "fake-smtp-pwd",
+  passwordResetUrl: process.env.PASSWORD_RESET_URL || "",
   emailPayloadEncryptionKey: process.env.EMAIL_PAYLOAD_ENCRYPTION_KEY || "",
   isProduction: process.env.NODE_ENV === "production",
   databaseUrl: process.env.DATABASE_URL || "",

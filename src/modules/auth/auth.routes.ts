@@ -5,13 +5,48 @@ import {
   loginController,
   registerController,
   logOutController,
+  requestPasswordResetController,
+  resetPasswordController,
 } from "./auth.controllers.js";
 import { verifyOTPController } from "./otp/otp.controllers.js";
 import { authRepository } from "./auth.repositories.js";
 import { AppError } from "@/utils/app.error.js";
 import { config } from "@/config/index.js";
+import { passwordResetLimiterRules } from "@/config/security.js";
 
 const router = Router();
+
+router.post(
+  "/forgot-password",
+  passwordResetLimiterRules(config.security.passwordResetLimiter),
+  body("email")
+    .trim()
+    .toLowerCase()
+    .isEmail()
+    .normalizeEmail()
+    .withMessage("Invalid email address."),
+  requestPasswordResetController,
+);
+router.post(
+  "/reset-password",
+  passwordResetLimiterRules(config.security.passwordResetLimiter),
+  body("token")
+    .trim()
+    .matches(/^[A-Za-z0-9_-]{43}$/)
+    .withMessage("Invalid or expired password reset link."),
+  body("password")
+    .trim()
+    .notEmpty()
+    .withMessage("Password is required")
+    .isStrongPassword({
+      minLength: 8,
+      minLowercase: 1,
+      minNumbers: 1,
+      minSymbols: 1,
+      minUppercase: 1,
+    }),
+  resetPasswordController,
+);
 
 router.post(
   "/register",

@@ -11,7 +11,7 @@
     "db:generate": "npx drizzle-kit generate",
     "db:migrate": "npx drizzle-kit migrate",
     "db:studio": "npx drizzle-kit studio",
-    "test": "node test"
+    "test": "node --import tsx --test"
   },
   "dependencies": {
     "@types/redis": "^4.0.10",

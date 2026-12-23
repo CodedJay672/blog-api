@@ -2,11 +2,18 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 import { config } from "@/config/index.js";
 
-export type EmailPayload = {
-  to: string;
-  otp: string;
-  purpose: "registration" | "password-reset";
-};
+export type EmailPayload =
+  | {
+      to: string;
+      otp: string;
+      purpose: "registration" | "password-reset";
+    }
+  | {
+      to: string;
+      resetToken: string;
+      resetTokenId: string;
+      purpose: "password-reset";
+    };
 
 const version = "v1";
 const algorithm = "aes-256-gcm";
@@ -41,13 +48,25 @@ const isEmailPayload = (value: unknown): value is EmailPayload => {
   if (!value || typeof value !== "object") return false;
 
   const payload = value as Record<string, unknown>;
-  return (
-    typeof payload.to === "string" &&
-    payload.to.length > 0 &&
+  if (typeof payload.to !== "string" || payload.to.length === 0) return false;
+
+  if (
     typeof payload.otp === "string" &&
     /^\d{6}$/.test(payload.otp) &&
     (payload.purpose === "registration" ||
       payload.purpose === "password-reset")
+  ) {
+    return true;
+  }
+
+  return (
+    payload.purpose === "password-reset" &&
+    typeof payload.resetToken === "string" &&
+    /^[A-Za-z0-9_-]{43}$/.test(payload.resetToken) &&
+    typeof payload.resetTokenId === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      payload.resetTokenId,
+    )
   );
 };
 
@@ -69,6 +88,16 @@ export const encryptEmailPayload = (payload: EmailPayload): string => {
     ciphertext.toString("base64url"),
   ].join(".");
 };
+
+export const encryptPasswordResetEmailPayload = (payload: {
+  to: string;
+  resetToken: string;
+  resetTokenId: string;
+}): string =>
+  encryptEmailPayload({
+    ...payload,
+    purpose: "password-reset",
+  });
 
 export const decryptEmailPayload = (encryptedPayload: string): EmailPayload => {
   const [payloadVersion, encodedIv, encodedTag, encodedCiphertext, extra] =

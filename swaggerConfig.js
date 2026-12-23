@@ -141,6 +141,68 @@ const paths = {
       },
     }),
   },
+  "/auth/forgot-password": {
+    post: endpoint("Authentication", "Request a password reset link", {
+      auth: false,
+      description:
+        "Queues a one-time reset link when the email belongs to an account. The link adds the token as a query parameter to PASSWORD_RESET_URL. Always returns the same generic response to avoid exposing account existence.",
+      requestBody: jsonBody({
+        type: "object",
+        required: ["email"],
+        properties: {
+          email: { type: "string", format: "email" },
+        },
+      }),
+      responses: {
+        200: jsonResponse("Generic response for all valid email addresses.", {
+          type: "object",
+          properties: {
+            message: {
+              type: "string",
+              example:
+                "If an account exists for this email, a password reset link has been sent.",
+            },
+          },
+        }),
+      },
+    }),
+  },
+  "/auth/reset-password": {
+    post: endpoint("Authentication", "Reset a password", {
+      auth: false,
+      description:
+        "Consumes a one-time reset token, changes the password, and revokes existing refresh-token sessions. Tokens expire after one hour.",
+      requestBody: jsonBody({
+        type: "object",
+        required: ["token", "password"],
+        properties: {
+          token: {
+            type: "string",
+            pattern: "^[A-Za-z0-9_-]{43}$",
+          },
+          password: {
+            type: "string",
+            format: "password",
+            minLength: 8,
+            description:
+              "Must contain lowercase, uppercase, numeric, and symbol characters.",
+          },
+        },
+      }),
+      responses: {
+        200: jsonResponse("Password reset result.", {
+          type: "object",
+          properties: {
+            message: {
+              type: "string",
+              example: "Password has been reset successfully.",
+            },
+          },
+        }),
+        400: { $ref: "#/components/responses/BadRequest" },
+      },
+    }),
+  },
   "/auth/login": {
     post: endpoint("Authentication", "Log in", {
       auth: false,

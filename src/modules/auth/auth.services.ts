@@ -12,7 +12,16 @@ import {
 import type { SessionPayload } from "../../@types/express/index.js";
 import { refreshTokenRepository } from "./refresh-token/refresh.repositories.js";
 import { getTokenTTL, hashToken } from "@/utils/hash-refresh-token.js";
-import { encryptEmailPayload } from "@/utils/email-payload.js";
+import {
+  encryptEmailPayload,
+  encryptPasswordResetEmailPayload,
+} from "@/utils/email-payload.js";
+import {
+  buildPasswordResetLink,
+  createPasswordResetToken,
+  hashPasswordResetToken,
+} from "@/utils/password-reset-token.js";
+import { config } from "@/config/index.js";
 
 export const registerService = async (input: UserInsert) => {
   // hash the password
@@ -49,6 +58,71 @@ export const registerService = async (input: UserInsert) => {
     otpCreated: !!persistedOTP,
     emailQueued: true,
   };
+};
+
+export const requestPasswordResetService = async (email: string) => {
+  if (!config.passwordResetUrl) {
+    throw new AppError(
+      500,
+      "Password reset is not configured.",
+      "ServerError",
+    );
+  }
+
+  buildPasswordResetLink(config.passwordResetUrl, "");
+
+  const user = await authRepository.findUserByEmail(email);
+  if (!user) return;
+
+  const { token, tokenHash } = createPasswordResetToken();
+  const tokenId = randomUUID();
+  const encryptedEmailPayload = encryptPasswordResetEmailPayload({
+    to: user.email,
+    resetToken: token,
+    resetTokenId: tokenId,
+  });
+  const persistedToken = await authRepository.createPasswordResetTokenWithEmail({
+    tokenId,
+    userId: user.id,
+    tokenHash,
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    encryptedEmailPayload,
+  });
+
+  if (!persistedToken)
+    throw new AppError(500, "Failed to create reset token.", "ServerError");
+
+  return persistedToken;
+};
+
+export const resetPasswordService = async (input: {
+  token: string;
+  password: string;
+}) => {
+  const tokenHash = hashPasswordResetToken(input.token);
+  const hasActiveToken =
+    await authRepository.hasActivePasswordResetToken(tokenHash);
+  if (!hasActiveToken)
+    throw new AppError(
+      400,
+      "Invalid or expired password reset link.",
+      "ValidationError",
+    );
+
+  const hashedPassword = await hashPassword(input.password);
+  const isReset = await authRepository.completePasswordReset(
+    tokenHash,
+    hashedPassword,
+  );
+
+  if (!isReset)
+    throw new AppError(
+      400,
+      "Invalid or expired password reset link.",
+      "ValidationError",
+    );
+
+  return { message: "Password has been reset successfully." };
 };
 
 export const loginService = async (input: UserInsert) => {

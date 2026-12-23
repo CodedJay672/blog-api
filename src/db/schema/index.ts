@@ -6,6 +6,7 @@ export * from "./notifications.js";
 export * from "./email-outbox.js";
 export * from "./outbox.js";
 export * from "./otp.js";
+export * from "./password-reset-tokens.js";
 export * from "./posts.js";
 export * from "./profiles.js";
 export * from "./refresh-token.js";

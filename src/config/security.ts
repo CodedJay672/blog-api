@@ -37,3 +37,19 @@ export const rateLimiterRules = () => {
     },
   });
 };
+
+export const passwordResetLimiterRules = (max: number) => {
+  const { rateLimitMs } = config.security;
+
+  return rateLimit({
+    windowMs: rateLimitMs,
+    limit: max,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: (_req: Request, res: Response) => {
+      res.status(429).json({
+        message: "Too many requests, please try again later.",
+      });
+    },
+  });
+};
