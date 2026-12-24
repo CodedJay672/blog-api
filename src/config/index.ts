@@ -51,7 +51,7 @@ export const config: TCofig = {
     accessTokenName: process.env.ACCESS_TOKEN_NAME!,
     refreshTokenName: process.env.REFRESH_TOKEN_NAME!,
     redisUrl: process.env.REDIS_URL!,
-    passwordResetLimiter: parseInt(process.env.PASSWORD_RATE_LIMIT!),
+    passwordResetLimiter: parseInt(process.env.PASSWORD_RATE_LIMIT!) || 50,
   },
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || "",
