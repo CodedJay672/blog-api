@@ -3,7 +3,7 @@
     "target": "es6",
     "module": "nodenext",
     "strict": true,
-    "esModuleInterop": true,
+    "skipLibCheck": true,
     "rootDir": "./src",
     "outDir": "./dist",
     "paths": {

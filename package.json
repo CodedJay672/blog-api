@@ -6,6 +6,8 @@
   "private": "true",
   "type": "module",
   "scripts": {
+    "build": "tsc && tsc-alias",
+    "start": "node dist/server.js",
     "dev": "nodemon --exec tsx src/server.ts",
     "dev:worker": "nodemon --exec tsx src/worker.ts",
     "db:generate": "npx drizzle-kit generate",
@@ -50,6 +52,7 @@
     "drizzle-kit": "^1.0.0-rc.5",
     "eslint": "^10.16.0",
     "nodemon": "^3.1.11",
+    "tsc-alias": "^1.9.12",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
