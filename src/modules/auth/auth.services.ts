@@ -4,7 +4,6 @@ import type { UserInsert } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app.error.js";
 import { checkPassword, hashPassword } from "../../utils/password-actions.js";
 import { authRepository } from "./auth.repositories.js";
-import { otpRepository } from "./otp/otp.repositories.js";
 import {
   signAccessToken,
   signRefreshToken,
@@ -13,37 +12,117 @@ import {
 import type { SessionPayload } from "../../@types/express/index.js";
 import { refreshTokenRepository } from "./refresh-token/refresh.repositories.js";
 import { getTokenTTL, hashToken } from "@/utils/hash-refresh-token.js";
+import {
+  encryptEmailPayload,
+  encryptPasswordResetEmailPayload,
+} from "@/utils/email-payload.js";
+import {
+  buildPasswordResetLink,
+  createPasswordResetToken,
+  hashPasswordResetToken,
+} from "@/utils/password-reset-token.js";
+import { config } from "@/config/index.js";
 
 export const registerService = async (input: UserInsert) => {
   // hash the password
   const hashedPassword = await hashPassword(input.password);
 
-  // insert the password hash into the DB
-  const user = await authRepository.createUser({
-    ...input,
-    password: hashedPassword,
-  });
-
   // generate otp for email verification
   const otp = randomInt(100000, 1000000).toString();
   const hashedOTP = await hashPassword(otp);
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-  // TODO: send OTP to the users email
-
-  // save the otphash to the db
-  const persistedOTP = await otpRepository.createOTP({
-    codeHash: hashedOTP,
-    email: user.email,
-    expiresAt,
-    isConsumed: false,
+  const encryptedEmailPayload = encryptEmailPayload({
+    to: input.email,
+    otp,
     purpose: "registration",
   });
+
+  const { user, persistedOTP } =
+    await authRepository.createUserWithRegistrationOTP(
+      {
+        ...input,
+        password: hashedPassword,
+      },
+      {
+        codeHash: hashedOTP,
+        email: input.email,
+        expiresAt,
+        isConsumed: false,
+        purpose: "registration",
+      },
+      encryptedEmailPayload,
+    );
 
   return {
     ...user,
     otpCreated: !!persistedOTP,
+    emailQueued: true,
   };
+};
+
+export const requestPasswordResetService = async (email: string) => {
+  if (!config.passwordResetUrl) {
+    throw new AppError(
+      500,
+      "Password reset is not configured.",
+      "ServerError",
+    );
+  }
+
+  buildPasswordResetLink(config.passwordResetUrl, "");
+
+  const user = await authRepository.findUserByEmail(email);
+  if (!user) return;
+
+  const { token, tokenHash } = createPasswordResetToken();
+  const tokenId = randomUUID();
+  const encryptedEmailPayload = encryptPasswordResetEmailPayload({
+    to: user.email,
+    resetToken: token,
+    resetTokenId: tokenId,
+  });
+  const persistedToken = await authRepository.createPasswordResetTokenWithEmail({
+    tokenId,
+    userId: user.id,
+    tokenHash,
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    encryptedEmailPayload,
+  });
+
+  if (!persistedToken)
+    throw new AppError(500, "Failed to create reset token.", "ServerError");
+
+  return persistedToken;
+};
+
+export const resetPasswordService = async (input: {
+  token: string;
+  password: string;
+}) => {
+  const tokenHash = hashPasswordResetToken(input.token);
+  const hasActiveToken =
+    await authRepository.hasActivePasswordResetToken(tokenHash);
+  if (!hasActiveToken)
+    throw new AppError(
+      400,
+      "Invalid or expired password reset link.",
+      "ValidationError",
+    );
+
+  const hashedPassword = await hashPassword(input.password);
+  const isReset = await authRepository.completePasswordReset(
+    tokenHash,
+    hashedPassword,
+  );
+
+  if (!isReset)
+    throw new AppError(
+      400,
+      "Invalid or expired password reset link.",
+      "ValidationError",
+    );
+
+  return { message: "Password has been reset successfully." };
 };
 
 export const loginService = async (input: UserInsert) => {

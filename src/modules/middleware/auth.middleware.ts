@@ -1,9 +1,10 @@
 import type { Request, Response, NextFunction } from "express";
-import { matchedData, validationResult } from "express-validator";
+import { validationResult } from "express-validator";
 import type { JwtPayload } from "jsonwebtoken";
 
 import { AppError } from "@/utils/app.error.js";
 import { verifyAccessToken } from "@/utils/jwt.js";
+import { config } from "@/config/index.js";
 import { SessionPayload } from "@/@types/express/index.js";
 import { authRepository } from "../auth/auth.repositories.js";
 
@@ -18,13 +19,12 @@ export const authMiddleware = async (
     return res.status(400).send({ error: validation.array() });
   }
 
-  const data = matchedData<{ authorization: string }>(req, {
-    locations: ["headers"],
-  });
-
-  const [scheme, token] = data.authorization.split(" ");
-  if (scheme !== "Bearer" || !token) {
-    throw new AppError(401, "Missing bearer token", "AuthorizationError");
+  const authorization = req.get("Authorization");
+  const bearerToken = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  const token =
+    bearerToken || req.cookies?.[config.security.accessTokenName];
+  if (!token) {
+    throw new AppError(401, "Access token is required.", "AuthorizationError");
   }
 
   // verify the accessToken to get request payload {userid: string, email: string}

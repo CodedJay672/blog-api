@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3ceb69c0-4e7d-4069-b242-8ada030efe15",
+  "prevIds": [
+    "57a6ded3-86a9-48e9-8d5c-469e47961fab"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "email_outbox",
+        "processed_at"
+      ],
+      "writes": [
+        "s|col|public.email_outbox.processed_at",
+        "n|col|public.email_outbox.processed_at",
+        "e|col|public.email_outbox.processed_at"
+      ],
+      "reads": [
+        "n|tbl|public.email_outbox",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "email_outbox",
+        "name": "processed_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

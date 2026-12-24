@@ -3,10 +3,12 @@ import cookieParser from "cookie-parser";
 import express from "express";
 import helmet from "helmet";
 import multer from "multer";
+import swaggerUi from "swagger-ui-express";
 
 // local inports
 import { config } from "./config/index.js";
 import { corsRules, rateLimiterRules } from "./config/security.js";
+import { swaggerSpec } from "../swaggerConfig.js";
 
 import authRouter from "./modules/auth/auth.routes.js";
 import otpRouter from "./modules/auth/otp/otp.routes.js";
@@ -43,6 +45,11 @@ app.use(
     limit: config.security.urlencodeLimit,
   }),
 );
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.get("/api-docs.json", (_req, res) => {
+  res.json(swaggerSpec);
+});
 
 // routes
 app.use("/auth", authRouter);

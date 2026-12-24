@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { header, param } from "express-validator";
+import { param } from "express-validator";
 
 import {
   likePostController,
@@ -12,7 +12,6 @@ const router = Router();
 
 router.post(
   "/:id/like-post",
-  header("Authorization").notEmpty().withMessage("Missing Bearer token."),
   param("id")
     .trim()
     .notEmpty()
@@ -31,7 +30,6 @@ router.delete(
     .withMessage("Post id is required.")
     .isUUID()
     .withMessage("Invalid post Id"),
-  header("Authorization").notEmpty().withMessage("Missing bearer token"),
   authMiddleware,
   profileMiddleware,
   unlikePostController,

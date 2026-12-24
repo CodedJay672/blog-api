@@ -1,9 +1,11 @@
-import { Server as HttpServer } from "node:http";
+import { once } from "node:events";
+import { createServer, type Server as HttpServer } from "node:http";
 
 import app from "./app.js";
 import { closeDb } from "./db/client.js";
 import { config } from "./config/index.js";
 import { connectRedis } from "./config/redis.js";
+import { validateEmailPayloadEncryptionKey } from "./utils/email-payload.js";
 
 const port = config.port;
 
@@ -11,26 +13,17 @@ let server: HttpServer | null = null;
 let isShuttingDown = false;
 
 const startServer = async (): Promise<void> => {
-  const listeningServer = app.listen(port);
-  server = listeningServer;
-
   try {
+    validateEmailPayloadEncryptionKey();
+
     // connect to redis
     await connectRedis();
 
-    await new Promise<void>((resolve, reject) => {
-      const onListening = () => {
-        listeningServer.off("error", onError);
-        resolve();
-      };
-      const onError = (error: Error) => {
-        listeningServer.off("listening", onListening);
-        reject(error);
-      };
-
-      listeningServer.once("listening", onListening);
-      listeningServer.once("error", onError);
-    });
+    const listeningServer = createServer(app);
+    server = listeningServer;
+    const listening = once(listeningServer, "listening");
+    listeningServer.listen(Number(port));
+    await listening;
 
     listeningServer.on("error", (error: Error) => {
       console.error("Server error:", error);
@@ -76,6 +69,7 @@ const gracefulShutdown = (signal: NodeJS.Signals): void => {
     try {
       await closeServer();
       await closeDb();
+
       clearTimeout(forceShutdownTimer);
       console.log("Shutdown successfully.");
     } catch (error) {

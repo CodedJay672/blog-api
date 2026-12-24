@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { body, header, param } from "express-validator";
+import { body, param } from "express-validator";
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import {
   createCommentController,
@@ -14,7 +14,6 @@ const router = Router();
 
 router.get(
   "/:postId/all",
-  header("Authorization").notEmpty().withMessage("Unauthorized request user."),
   param("postId").exists().isUUID().withMessage("Invalid post Id"),
   authMiddleware,
   profileMiddleware,
@@ -28,7 +27,6 @@ router.get(
     .withMessage("Comment Id is required.")
     .isUUID()
     .withMessage("Invalid comment id."),
-  header("Authorization").notEmpty().withMessage("Unauthorized user request."),
   authMiddleware,
   profileMiddleware,
   getCommentController,
@@ -42,14 +40,12 @@ router.post(
     .withMessage("Post Id is missing.")
     .isUUID()
     .withMessage("Invalid comment Id"),
-  header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   authMiddleware,
   profileMiddleware,
   createCommentController,
 );
 router.put(
   "/:id/update-comment",
-  header("Authorization").notEmpty().withMessage("Missing bearer token."),
   body("content").trim().notEmpty().withMessage("Content cannot be blank."),
   body("imgUrl").isString().optional(),
   param("id")
@@ -70,7 +66,6 @@ router.delete(
     .withMessage("Comment Id is missing")
     .isUUID()
     .withMessage("Invalid comment Id"),
-  header("Authorization").notEmpty().withMessage("Bearer token is missing."),
   authMiddleware,
   profileMiddleware,
   deleteCommentController,

@@ -51,7 +51,44 @@ export const loginController = async (req: Request, res: Response) => {
     id: result.id,
     email: result.email,
     isVerified: result.isVerified,
+    accessToken: result.accessToken,
   });
+};
+
+export const requestPasswordResetController = async (
+  req: Request,
+  res: Response,
+) => {
+  const { requestPasswordResetService } = await import("./auth.services.js");
+  const hasErrors = validationResult(req);
+  if (!hasErrors.isEmpty()) {
+    return res.status(400).send({ error: hasErrors.array() });
+  }
+
+  const { email } = matchedData<{ email: string }>(req, {
+    locations: ["body"],
+  });
+  await requestPasswordResetService(email);
+
+  res.status(200).json({
+    message:
+      "If an account exists for this email, a password reset link has been sent.",
+  });
+};
+
+export const resetPasswordController = async (req: Request, res: Response) => {
+  const { resetPasswordService } = await import("./auth.services.js");
+  const hasErrors = validationResult(req);
+  if (!hasErrors.isEmpty()) {
+    return res.status(400).send({ error: hasErrors.array() });
+  }
+
+  const data = matchedData<{ token: string; password: string }>(req, {
+    locations: ["body"],
+  });
+  const result = await resetPasswordService(data);
+
+  res.status(200).json(result);
 };
 
 export const logOutController = async (req: Request, res: Response) => {
