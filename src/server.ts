@@ -4,7 +4,7 @@ import { createServer, type Server as HttpServer } from "node:http";
 import app from "./app.js";
 import { closeDb } from "./db/client.js";
 import { config } from "./config/index.js";
-import { connectRedis } from "./config/redis.js";
+import { connectRedis, disconnectRedis } from "./config/redis.js";
 import { validateEmailPayloadEncryptionKey } from "./utils/email-payload.js";
 
 const port = config.port;
@@ -18,6 +18,11 @@ const startServer = async (): Promise<void> => {
 
     // connect to redis
     await connectRedis();
+
+    if (isShuttingDown) {
+      await disconnectRedis();
+      return;
+    }
 
     const listeningServer = createServer(app);
     server = listeningServer;
@@ -34,6 +39,9 @@ const startServer = async (): Promise<void> => {
   } catch (error) {
     console.error("Error starting server:", error);
     server = null;
+    await disconnectRedis().catch((error: unknown) => {
+      console.log("Failed to close redis after failed server startup", error);
+    });
     process.exitCode = 1;
   }
 };
