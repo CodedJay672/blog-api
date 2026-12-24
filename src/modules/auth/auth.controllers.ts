@@ -51,6 +51,7 @@ export const loginController = async (req: Request, res: Response) => {
     id: result.id,
     email: result.email,
     isVerified: result.isVerified,
+    accessToken: result.accessToken,
   });
 };
 
